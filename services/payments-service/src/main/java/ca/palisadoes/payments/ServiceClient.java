@@ -4,7 +4,6 @@ import ca.palisadoes.core.Money;
 import ca.palisadoes.starter.PlatformAutoConfiguration.ServiceClients;
 import io.github.resilience4j.bulkhead.BulkheadRegistry;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
-import io.github.resilience4j.decorators.Decorators;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.springframework.core.ParameterizedTypeReference;
@@ -83,9 +82,7 @@ public class ServiceClient {
     }
 
     private <T> T guarded(String name, Supplier<T> call) {
-        return Decorators.ofSupplier(call)
-                .withCircuitBreaker(breakers.circuitBreaker(name))
-                .withBulkhead(bulkheads.bulkhead(name))
-                .get();
+        // The bulkhead is outside: being turned away for lack of room says nothing about the other service's health.
+        return bulkheads.bulkhead(name).executeSupplier(() -> breakers.circuitBreaker(name).executeSupplier(call));
     }
 }

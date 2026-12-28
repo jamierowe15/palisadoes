@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palisadoes: a bank ledger, a blockchain, one safe road</title>
+<meta name="description" content="Tokenized deposits that survive crashes. Break a payment yourself, and see what the latest test run proved.">
+<link rel="icon" href="art/icon-chain.svg">
+<style>
+:root{--night:#081c36;--panel:#10294a;--line:#2a4668;--text:#eef3f9;--soft:#b9c8dc;--teal:#3cc0c4;--coral:#ff8c6b;--gold:#ffd166;--sand:#e9c98f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--text);font:17px/1.6 "Segoe UI",system-ui,Helvetica,Arial,sans-serif}
+main,footer{max-width:1120px;margin:auto;padding:0 24px}
+.hero{display:block;width:100%;max-width:1400px;margin:auto}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px);margin:44px 0 14px;max-width:24ch}
+h2{font-size:clamp(25px,3.5vw,34px);margin:84px 0 10px}
+p{max-width:66ch;color:var(--soft);margin:0 0 18px}
+a{color:var(--gold)}
+.buttons{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.button,button{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;cursor:pointer;text-decoration:none}
+.button.main{background:var(--gold);border-color:var(--gold);color:#221a05}
+button:hover,.button:hover{border-color:var(--gold)}
+button[aria-pressed=true]{border-color:var(--coral);background:#3a2436}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:26px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;list-style:none;padding:0;margin:26px 0}
+.track li{border-top:5px solid var(--line);padding-top:12px;color:var(--soft);transition:border-color .3s,color .3s}
+.track b{display:block;color:inherit}
+.track small{font-size:14px}
+.track li.done{border-color:var(--teal);color:var(--text)}
+.track li.now{border-color:var(--gold);color:var(--text)}
+.track li.broken{border-color:var(--coral);color:var(--coral)}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid var(--line);padding-top:20px}
+.money span{color:var(--soft);font-size:15px;display:block}
+.money strong{font-size:clamp(21px,3.4vw,32px);font-variant-numeric:tabular-nums}
+#say{min-height:3.2em;margin:18px 0 0;color:var(--text)}
+.arch{width:100%;min-width:760px;border-radius:18px;display:block}
+.scroll{overflow-x:auto;margin-top:22px}
+.score{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin:22px 0 8px}
+.ring{width:132px;height:132px;flex:none}
+.areas{columns:2 420px;column-gap:26px;margin-top:22px}
+.areas section{break-inside:avoid;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 20px}
+.areas h3{margin:0 0 8px;font-size:18px}
+.areas ul{list-style:none;margin:0;padding:0}
+.areas li{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:7px 0;font-size:15.500px;line-height:1.45}
+.areas small{display:block;color:var(--soft);font-size:13.500px;overflow-wrap:anywhere}
+footer{padding-block:70px 50px;color:var(--soft);font-size:15px}
+@media (max-width:640px){.track{grid-template-columns:1fr}.track li{border-top:0;border-left:5px solid var(--line);padding:2px 0 2px 14px}.money{grid-template-columns:1fr}.lab{padding:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a data-to="" href="#"><img class="hero" src="art/banner.svg" alt="A strip of land joins a bank on one shore to a lighthouse and a chain of blocks on the other"></a>
+<main>
+<h1>Turning a deposit into a token is easy. Never losing a cent is the work.</h1>
+<p>Palisadoes holds money in a bank ledger, creates matching tokens on a blockchain, and brings them home again. Then its own tests kill servers, cut networks and send everything twice.</p>
+<div class="buttons"><a class="button main" id="repo" href="#">See the code</a><a class="button" href="#break">Break a payment</a><a class="button" href="#proof">Latest results</a></div>
+
+<h2 id="break">Break a payment</h2>
+<p>Choose a disaster, then send $125.00. This is an illustration of the rules, running in your browser. The real thing is tested in the results below.</p>
+<div class="lab">
+  <div class="buttons" role="group" aria-label="Choose a disaster" id="choices" style="margin:0"></div>
+  <ol class="track" id="track"></ol>
+  <div class="money">
+    <div><span>Customer's account</span><strong id="acct">$1,000.00</strong></div>
+    <div><span>Held by the bank</span><strong id="held">$0.00</strong></div>
+    <div><span>Tokens in circulation</span><strong id="tok">$0.00</strong></div>
+  </div>
+  <p id="say" role="status" aria-live="polite">Nothing has moved yet.</p>
+  <div class="buttons" style="margin-top:8px"><button class="button main" id="send">Send $125.00</button></div>
+</div>
+
+<h2>How it fits together</h2>
+<p>Three services, each owning one thing. Calls are drawn in gold, events in coral.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Architecture diagram"><a data-to="/blob/main/docs/design.md" href="#"><img class="arch" src="art/architecture.svg" alt="Payments calls the ledger and the chain gateway; ledger and gateway exchange events over Kafka; the gateway signs with an HSM and sends to four Besu validators. Opens the design document"></a></div>
+<div class="buttons"><a class="button" data-to="/blob/main/docs/design.md" href="#">Read the design</a><a class="button" data-to="/blob/main/docs/decisions.md" href="#">Why it was built this way</a><a class="button" data-to="/blob/main/docs/security.md" href="#">Security review</a><a class="button" data-to="/blob/main/docs/runbook.md" href="#">Runbook</a></div>
+
+<h2 id="proof">What the latest run proved</h2>
+<p id="when">Loading the results of the latest test run.</p>
+<div class="score" id="score"></div>
+<div class="areas" id="areas"></div>
+</main>
+<footer>A learning project with invented names, accounts and money. <a data-to="/blob/main/LICENSE" href="#">MIT licence</a>. The <a href="https://en.wikipedia.org/wiki/Palisadoes">Palisadoes</a> is the strip of land that joins Kingston, Jamaica to Port Royal.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'jamierowe15';
+const code = `https://github.com/${owner}/palisadoes`;
+$('repo').href = code;
+document.querySelectorAll('[data-to]').forEach(a => { a.href = code + a.dataset.to; });
+
+const STEPS = [['Check', 'sanctions, approval'], ['Hold', 'ledger sets money aside'], ['Mint', 'tokens are created'], ['Final', 'validators agree'], ['Settle', 'books are closed']];
+const DISASTERS = {
+  none: ['No disaster', {}],
+  twice: ['Send it 1,000 times', {end: '999 copies arrived as well. Each was recognised by its payment id, so there is one booking and one mint.'}],
+  crash: ['Kill the server', {at: 2, broken: 'The payments server is dead. The money is held, and no tokens exist.', back: 'A new server reads the saved history and carries on from the mint. The hold is not repeated.'}],
+  gateway: ['Kill it after signing', {at: 3, broken: 'The gateway died just after signing. Did the mint go out? Nobody knows.', back: 'It sends the same signed transaction again. Same number, so the chain can run it only once.'}],
+  validators: ['Stop two validators', {at: 3, broken: 'Two of four validators are gone. That is no majority, so nothing can become final. The payment waits.', back: 'One validator returned. Three of four agree, and the block is final.'}],
+  refuse: ['Freeze the wallet', {stop: 2, end: 'The token contract said no, for certain. The hold is released and the customer has everything back.'}],
+};
+const SAY = ['Name and amount are checked before any money moves.', 'The ledger moves $125.00 aside. The tokens will be backed before they exist.', 'The gateway signs with a key it can use but never read.', 'Enough validators agree. From here the payment can only go forward.', 'The held money becomes the backing for the tokens.'];
+let chosen = 'none', busy = false;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const cash = n => '$' + n.toLocaleString('en-CA', {minimumFractionDigits: 2});
+const money = (a, h, t) => { $('acct').textContent = cash(a); $('held').textContent = cash(h); $('tok').textContent = cash(t); };
+$('track').innerHTML = STEPS.map(([a, b]) => `<li><b>${a}</b><small>${b}</small></li>`).join('');
+$('choices').innerHTML = Object.entries(DISASTERS).map(([k, [t]]) => `<button data-k="${k}" aria-pressed="${k === 'none'}">${t}</button>`).join('');
+const reset = () => { [...$('track').children].forEach(li => li.className = ''); money(1000, 0, 0); $('say').textContent = 'Nothing has moved yet.'; };
+$('choices').onclick = e => {
+  const k = e.target.dataset.k;
+  if (!k || busy) return;
+  chosen = k;
+  [...$('choices').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  reset();
+};
+$('send').onclick = async () => {
+  if (busy) return;
+  busy = true; $('send').disabled = true; [...$('choices').children].forEach(b => b.disabled = true);
+  reset();
+  const d = DISASTERS[chosen][1], li = [...$('track').children];
+  let released = false;
+  for (let i = 0; i < 5; i++) {
+    li[i].className = 'now'; $('say').textContent = SAY[i];
+    await pause(1300);
+    if (d.stop === i) { li[i].className = 'broken'; money(1000, 0, 0); released = true; break; }
+    if (d.at === i) {
+      li[i].className = 'broken'; $('say').textContent = d.broken; await pause(3600);
+      li[i].className = 'now'; $('say').textContent = d.back; await pause(3600);
+    }
+    if (i === 1) money(875, 125, 0);
+    if (i === 3) money(875, 125, 125);
+    li[i].className = 'done';
+  }
+  $('say').textContent = d.end || (released ? '' : 'Settled. $125.00 in tokens, backed by $125.00 in the bank. Nothing lost, nothing doubled.');
+  busy = false; $('send').disabled = false; [...$('choices').children].forEach(b => b.disabled = false);
+};
+
+const MARK = {success: ['✅', 'Passed'], failure: ['❌', 'Failed'], cancelled: ['⏹️', 'Cancelled'], skipped: ['⏭️', 'Skipped'], azure: ['☁️', 'Runs in the Azure workflow'], written: ['📄', 'Written work']};
+fetch('scoreboard.json').then(r => r.ok ? r.json() : Promise.reject()).then(s => {
+  const share = s.runnable ? s.passed / s.runnable : 0, round = 2 * Math.PI * 54;
+  $('when').textContent = `Tested on GitHub's machines on ${new Date(s.at).toLocaleString('en-CA', {dateStyle: 'long', timeStyle: 'short'}).replace(/\.$/, '')}. A row is green only if its test really ran and passed.`;
+  $('score').innerHTML = `<svg class="ring" viewBox="0 0 132 132" role="img" aria-label="${s.passed} of ${s.runnable} passed"><circle cx="66" cy="66" r="54" fill="none" stroke="#2a4668" stroke-width="13"/><circle cx="66" cy="66" r="54" fill="none" stroke="#3cc0c4" stroke-width="13" stroke-linecap="round" stroke-dasharray="${share * round} ${round}" transform="rotate(-90 66 66)"/><text x="66" y="75" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">${s.passed}</text></svg><p style="margin:0"><strong style="color:var(--text);font-size:21px">${s.passed} of ${s.runnable} automated proofs passed</strong><br><a href="${s.run}">Open the full run</a></p>`;
+  const areas = {};
+  s.rows.forEach(r => (areas[r.area] ??= []).push(r));
+  const text = t => { const e = document.createElement('i'); e.textContent = t; return e.innerHTML; };
+  $('areas').innerHTML = Object.entries(areas).map(([a, rows]) => `<section><h3>${text(a)}</h3><ul>${rows.map(r => `<li><span role="img" aria-label="${MARK[r.result][1]}">${MARK[r.result][0]}</span><div>${text(r.skill)}<small><a href="${code}/blob/main/${text(r.link)}">${text(r.proof)}</a></small></div></li>`).join('')}</ul></section>`).join('');
+}).catch(() => { $('when').textContent = 'The first results appear here when a test run has finished.'; });
+</script>
+</body>
+</html>

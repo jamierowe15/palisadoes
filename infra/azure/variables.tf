@@ -52,3 +52,9 @@ variable "enable_budget" {
   description = "Some student and sponsored subscriptions do not allow budgets."
   default     = false
 }
+
+variable "budget_start" {
+  type        = string
+  description = "First day of a month. Azure accepts the current month or a later one."
+  default     = "2027-01-01T00:00:00Z"
+}

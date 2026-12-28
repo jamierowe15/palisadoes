@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
+<title id="t">Palisadoes</title><desc id="d">A narrow strip of land at dusk joins a bank on one shore to a lighthouse and a chain of blocks on the other. Coins travel along the road between them.</desc>
+<style>
+.w1{animation:drift 14s linear infinite}.w2{animation:drift 22s linear infinite reverse}
+.s0{animation:tw 4s infinite}.s1{animation:tw 5s 1s infinite}.s2{animation:tw 6s 2s infinite}
+.beam{transform-origin:1096px 126px;animation:sweep 9s ease-in-out infinite}
+.k rect{animation:lit 4s infinite}.k rect:nth-of-type(2){animation-delay:.5s}.k rect:nth-of-type(3){animation-delay:1s}.k rect:nth-of-type(4){animation-delay:1.5s}
+@keyframes drift{to{transform:translateX(200px)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes sweep{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+@keyframes lit{0%,60%,100%{fill:transparent}20%{fill:#ffd166}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.coin{display:none}}
+</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081c36"/><stop offset=".55" stop-color="#3b2f5c"/><stop offset=".85" stop-color="#d8694f"/><stop offset="1" stop-color="#ffb46b"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d8a94"/><stop offset="1" stop-color="#072b38"/></linearGradient>
+<linearGradient id="beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
+<radialGradient id="sun"><stop offset="0" stop-color="#fff0c9"/><stop offset=".45" stop-color="#ffd08a"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><rect width="1200" height="340" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="1200" height="220" fill="url(#sky)"/><g fill="#fff"><circle class="s2" cx="955" cy="74" r="1.8"/><circle class="s1" cx="693" cy="12" r="1.4"/><circle class="s0" cx="249" cy="19" r="1.0"/><circle class="s2" cx="801" cy="17" r="1.8"/><circle class="s1" cx="861" cy="87" r="1.4"/><circle class="s0" cx="1102" cy="32" r="1.0"/><circle class="s1" cx="74" cy="20" r="1.4"/><circle class="s0" cx="1161" cy="30" r="1.0"/><circle class="s1" cx="831" cy="76" r="1.4"/><circle class="s2" cx="742" cy="8" r="1.8"/><circle class="s2" cx="1098" cy="27" r="1.8"/><circle class="s1" cx="1022" cy="67" r="1.4"/><circle class="s2" cx="1095" cy="21" r="1.8"/><circle class="s0" cx="844" cy="13" r="1.0"/><circle class="s1" cx="1143" cy="68" r="1.4"/><circle class="s1" cx="996" cy="13" r="1.4"/><circle class="s0" cx="991" cy="67" r="1.0"/><circle class="s1" cx="394" cy="20" r="1.4"/><circle class="s1" cx="341" cy="18" r="1.4"/><circle class="s1" cx="1074" cy="55" r="1.4"/><circle class="s2" cx="1033" cy="83" r="1.8"/><circle class="s0" cx="1113" cy="33" r="1.0"/><circle class="s2" cx="846" cy="99" r="1.8"/><circle class="s0" cx="338" cy="18" r="1.0"/><circle class="s2" cx="689" cy="77" r="1.8"/><circle class="s2" cx="730" cy="33" r="1.8"/><circle class="s1" cx="520" cy="9" r="1.4"/><circle class="s2" cx="1186" cy="105" r="1.8"/><circle class="s1" cx="978" cy="97" r="1.4"/><circle class="s2" cx="907" cy="11" r="1.8"/><circle class="s1" cx="896" cy="76" r="1.4"/><circle class="s2" cx="1164" cy="42" r="1.8"/><circle class="s1" cx="1116" cy="28" r="1.4"/><circle class="s0" cx="1154" cy="122" r="1.0"/><circle class="s1" cx="792" cy="99" r="1.4"/><circle class="s2" cx="819" cy="11" r="1.8"/><circle class="s0" cx="877" cy="112" r="1.0"/><circle class="s0" cx="789" cy="39" r="1.0"/><circle class="s1" cx="892" cy="99" r="1.4"/><circle class="s2" cx="822" cy="101" r="1.8"/><circle class="s0" cx="994" cy="40" r="1.0"/><circle class="s2" cx="1003" cy="92" r="1.8"/><circle class="s0" cx="980" cy="12" r="1.0"/><circle class="s2" cx="810" cy="56" r="1.8"/><circle class="s2" cx="870" cy="69" r="1.8"/></g>
+<circle cx="800" cy="206" r="95" fill="url(#sun)"/><circle cx="800" cy="206" r="36" fill="#ffe3ab"/>
+<path d="M0 212 L70 168 L140 188 L250 128 L330 164 L430 140 L520 178 L640 212Z" fill="#2b2a55"/><path d="M0 214 L110 182 L210 200 L320 176 L450 200 L560 214Z" fill="#1b1f45"/>
+<path class="beam" d="M1096 126 L700 70 L700 158Z" fill="url(#beam)"/>
+<rect y="210" width="1200" height="130" fill="url(#sea)"/>
+<path d="M764 222h72M740 234h120M772 246h56" stroke="#ffd08a" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path class="w2" d="M-400 236 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 q50.0 -7 100.0 0 t100.0 0 V340 H-400 Z" fill="#2aa3a8" opacity=".25"/>
+<path d="M0 226 C180 204 330 246 540 230 S 880 212 1010 226 S 1150 238 1200 226 V258 C1140 270 1010 256 860 254 S 420 270 250 262 S 60 276 0 268Z" fill="#e9c98f"/>
+<path d="M0 228 C180 206 330 248 540 232 S 880 214 1010 228 S 1150 240 1200 228" fill="none" stroke="#2d6a4f" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<path id="road" d="M100 240 C220 236 340 258 540 246 S 880 230 1080 240" fill="none" stroke="#6b5637" stroke-width="7"/><path d="M100 240 C220 236 340 258 540 246 S 880 230 1080 240" fill="none" stroke="#fff3d6" stroke-width="1.4" stroke-dasharray="9 9"/>
+<g class="coin"><g><circle r="8" fill="#ffd166" stroke="#a86f12" stroke-width="2"/><path d="M0 -4v8M-2.5 -2h5M-2.5 2h5" stroke="#a86f12" stroke-width="1.4"/><animateMotion dur="9s" begin="-0.5s" repeatCount="indefinite"><mpath href="#road"/></animateMotion></g><g><circle r="8" fill="#ffd166" stroke="#a86f12" stroke-width="2"/><path d="M0 -4v8M-2.5 -2h5M-2.5 2h5" stroke="#a86f12" stroke-width="1.4"/><animateMotion dur="9s" begin="-3.5s" repeatCount="indefinite"><mpath href="#road"/></animateMotion></g><g><circle r="8" fill="#ffd166" stroke="#a86f12" stroke-width="2"/><path d="M0 -4v8M-2.5 -2h5M-2.5 2h5" stroke="#a86f12" stroke-width="1.4"/><animateMotion dur="9s" begin="-6.5s" repeatCount="indefinite"><mpath href="#road"/></animateMotion></g></g>
+<g fill="#fff6e3"><path d="M30 190 L74 164 L118 190Z"/><rect x="34" y="192" width="80" height="6"/><rect x="40" y="200" width="10" height="34"/><rect x="58" y="200" width="10" height="34"/><rect x="80" y="200" width="10" height="34"/><rect x="98" y="200" width="10" height="34"/><rect x="30" y="234" width="88" height="7"/></g><circle cx="74" cy="180" r="5" fill="#d8694f"/>
+<path d="M1086 136h20l8 100h-36z" fill="#fff6e3"/><path d="M1084.500 160h23l2 22h-27zM1081 204h30l1.500 18h-33z" fill="#d8694f"/><rect x="1082" y="118" width="28" height="18" rx="2" fill="#081c36"/><circle cx="1096" cy="127" r="7" fill="#ffe9b0"/><path d="M1080 118 L1096 104 L1112 118Z" fill="#d8694f"/>
+<path class="w1" d="M-400 272 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 q50.0 -8 100.0 0 t100.0 0 V340 H-400 Z" fill="#0f5a66" opacity=".65"/>
+<g class="k" fill="none" stroke="#ffd166" stroke-width="2.500"><rect x="930" y="276" width="30" height="24" rx="6"/><path d="M960 288h22"/><rect x="982" y="276" width="30" height="24" rx="6"/><path d="M1012 288h22"/><rect x="1034" y="276" width="30" height="24" rx="6"/><path d="M1064 288h22"/><rect x="1086" y="276" width="30" height="24" rx="6"/></g>
+<text x="60" y="78" font-family="Georgia,'Times New Roman',serif" font-size="62" font-weight="700" fill="#fff" letter-spacing="1">Palisadoes</text>
+<text x="63" y="110" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#ffe9cf">A bank ledger, a blockchain, and one safe road between them</text>
+</g></svg>

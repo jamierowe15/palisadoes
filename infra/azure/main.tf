@@ -84,14 +84,11 @@ resource "azurerm_consumption_budget_resource_group" "cap" {
   time_grain        = "Monthly"
 
   time_period {
-    start_date = formatdate("YYYY-MM-01'T'00:00:00'Z'", plantimestamp())
+    start_date = var.budget_start
   }
   notification {
     operator       = "GreaterThan"
     threshold      = 50
     contact_emails = [var.alert_email]
-  }
-  lifecycle {
-    ignore_changes = [time_period]
   }
 }

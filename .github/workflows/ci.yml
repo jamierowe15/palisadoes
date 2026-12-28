@@ -135,6 +135,7 @@ jobs:
           helm template palisadoes deploy/helm/palisadoes > /dev/null
       - name: Azure Functions
         run: pip install -q pytest -r functions/requirements.txt && python -m pytest -q functions
+      - run: python3 scripts/check-links.py
       - run: shellcheck -S warning scripts/*.sh performance/*.sh
 
   security:
@@ -211,7 +212,7 @@ jobs:
     needs: [end-to-end, kubernetes, solana, infrastructure, drills, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions: { contents: read, packages: write, id-token: write }
+    permissions: { contents: write, packages: write, id-token: write }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -239,6 +240,11 @@ jobs:
               --certificate-identity-regexp "^https://github.com/$GITHUB_REPOSITORY/" > /dev/null
             echo "| \`${digest#ghcr.io/}\` | this workflow |" >> evidence/release.md
           done
+      - name: Publish version 1.0.0, the first time everything passes
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 sbom-*.json --target "$GITHUB_SHA" \
+            --title "Palisadoes 1.0.0" --notes "Every automated proof passed. The signed images are under Packages, and their contents are listed in the attached files."
       - uses: actions/upload-artifact@v7
         with: { name: evidence-release, path: evidence }
 
@@ -255,4 +261,22 @@ jobs:
         env: { NEEDS: "${{ toJSON(needs) }}" }
         run: python3 scripts/scoreboard.py | tee SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
-        with: { name: scoreboard, path: SCOREBOARD.md }
+        with: { name: scoreboard, path: "SCOREBOARD.md\nscoreboard.json" }
+
+  website:
+    name: Website
+    # Needs GitHub Pages, which a private repository on a free account does not have.
+    if: ${{ always() && needs.scoreboard.result == 'success' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    needs: scoreboard
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: scoreboard, path: results }
+      - run: mkdir site && cp -r docs/site/. site/ && cp -r docs/art site/art && cp results/scoreboard.json site/
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5

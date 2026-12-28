@@ -1,5 +1,9 @@
+# Security fixes still arrive for everything. Routine updates are limited to the workflow actions, in one pull request,
+# because a jump to a new major version of a library deserves a person's attention.
 version: 2
 updates:
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
-  - { package-ecosystem: maven, directory: /services, schedule: { interval: monthly }, open-pull-requests-limit: 3 }
-  - { package-ecosystem: npm, directory: /contracts, schedule: { interval: monthly }, open-pull-requests-limit: 3 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

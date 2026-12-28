@@ -1,0 +1,5 @@
+name: 💡 Idea
+description: A new way to break it, or to make it safer
+labels: [enhancement]
+body:
+  - { type: textarea, id: idea, attributes: { label: "Your idea, and the problem it solves" }, validations: { required: true } }
