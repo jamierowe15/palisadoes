@@ -1,0 +1,16 @@
+spring:
+  application.name: chain-gateway
+  config.import: classpath:platform.yml
+  datasource.url: ${DB_URL:jdbc:postgresql://localhost:5432/chain}
+  kafka.consumer.group-id: chain-gateway
+server.port: 8083
+palisadoes.chain:
+  rpc-url: ${CHAIN_RPC:http://localhost:8545}
+  token: ${TOKEN_ADDRESS:}
+  # Besu with QBFT is final after one block. A proof-of-work or test chain needs more.
+  confirmations: ${CONFIRMATIONS:1}
+  stuck-after: ${STUCK_AFTER:30s}
+  # Either an HSM configuration file, or a plain key for local tests only.
+  pkcs11-config: ${PKCS11_CONFIG:}
+  pkcs11-pin: ${PKCS11_PIN:}
+  local-key: ${LOCAL_KEY:}

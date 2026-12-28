@@ -1,0 +1,47 @@
+spring:
+  application.name: payments-service
+  config.import: classpath:platform.yml
+  # This service keeps no database. Temporal is its memory.
+  autoconfigure.exclude:
+    - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+    - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+  temporal:
+    connection.target: ${TEMPORAL:localhost:7233}
+    workers-auto-discovery.packages: ca.palisadoes.payments
+  jms:
+    listener.session.transacted: true
+    # Off, so the listener and its replies use one connection factory and share one MQ transaction.
+    cache.enabled: false
+server.port: 8082
+ibm.mq:
+  queue-manager: QM1
+  channel: DEV.APP.SVRCONN
+  conn-name: ${MQ_HOST:localhost(1414)}
+  user: app
+  password: ${MQ_PASSWORD:passw0rd}
+palisadoes:
+  messaging.enabled: false
+  ledger-url: ${LEDGER_URL:http://localhost:8081}
+  chain-url: ${CHAIN_URL:http://localhost:8083}
+  mq.enabled: ${MQ_ENABLED:true}
+  # Cents. Payments above this need a second person.
+  approval-above: 1000000
+  # Invented names. A real list comes from a licensed feed.
+  sanctioned:
+    - Viktor Blackwater
+    - Crimson Harbour Trading
+resilience4j:
+  circuitbreaker.instances:
+    ledger: &breaker
+      sliding-window-size: 20
+      minimum-number-of-calls: 10
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 5s
+      permitted-number-of-calls-in-half-open-state: 3
+      ignore-exceptions: ca.palisadoes.payments.ServiceClient$Rejected
+    chain: *breaker
+  bulkhead.instances:
+    ledger: { max-concurrent-calls: 32, max-wait-duration: 500ms }
+    chain: { max-concurrent-calls: 16, max-wait-duration: 500ms }
+  ratelimiter.instances:
+    submissions: { limit-for-period: 200, limit-refresh-period: 1s, timeout-duration: 0 }

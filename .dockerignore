@@ -1,0 +1,3 @@
+**
+!services/*/target/*-app.jar
+!scripts/hsm-setup.sh

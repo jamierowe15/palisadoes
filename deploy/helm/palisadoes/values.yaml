@@ -1,0 +1,31 @@
+registry: ghcr.io/jamierowe15/palisadoes
+tag: latest
+# Names of things that must already exist in the namespace.
+secretName: palisadoes-secrets
+serviceAccount:
+  annotations: {}
+  podLabels: {}
+urls:
+  kafka: kafka:9092
+  temporal: temporal:7233
+  chain: http://anvil:8545
+  telemetry: http://telemetry:4318
+tokenAddress: ""
+mq:
+  enabled: false
+resources:
+  requests: { cpu: 100m, memory: 448Mi }
+  limits: { memory: 768Mi }
+services:
+  ledger-service:
+    port: 8081
+    replicas: 2
+    database: ledger
+  payments-service:
+    port: 8082
+    replicas: 2
+  chain-gateway:
+    port: 8083
+    # One only: the transaction counter for the signing key lives in memory.
+    replicas: 1
+    database: chain

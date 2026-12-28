@@ -1,0 +1,15 @@
+.run/
+.env
+evidence/
+target/
+node_modules/
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/artifacts/
+contracts/deployments/
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+__pycache__/
+.pytest_cache/

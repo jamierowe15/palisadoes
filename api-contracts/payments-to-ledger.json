@@ -1,0 +1,7 @@
+[
+  { "name": "hold money", "method": "PUT", "path": "/holds/p1", "body": { "account": "ACC-1", "amount": 500 }, "status": 200 },
+  { "name": "hold without enough money", "method": "PUT", "path": "/holds/poor", "body": { "account": "ACC-1", "amount": 500 }, "status": 409 },
+  { "name": "hold nothing", "method": "PUT", "path": "/holds/p1", "body": { "account": "ACC-1", "amount": 0 }, "status": 400 },
+  { "name": "settle", "method": "PUT", "path": "/holds/p1/settlement", "body": { "account": "ACC-1", "amount": 500 }, "status": 200 },
+  { "name": "release", "method": "PUT", "path": "/holds/p1/release", "body": { "account": "ACC-1", "amount": 500 }, "status": 200 }
+]

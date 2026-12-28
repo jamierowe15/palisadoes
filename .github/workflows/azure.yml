@@ -1,0 +1,72 @@
+# Builds everything in Azure, tests it, and removes it, in one run. Started by hand only, because it uses credit.
+# One-time setup: docs/azure.md
+name: Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: Leave it running afterwards (costs money until you run this again without it)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write # signs in to Azure as this workflow, so no password is stored
+
+concurrency: azure
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_alert_email: ${{ vars.ALERT_EMAIL || 'nobody@example.com' }}
+  TF_VAR_location: ${{ vars.AZURE_LOCATION || 'canadacentral' }}
+
+jobs:
+  azure:
+    name: Deploy, test, remove
+    runs-on: ubuntu-latest
+    environment: azure # add a required reviewer to this environment to get an approval gate
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with: { client-id: "${{ vars.AZURE_CLIENT_ID }}", tenant-id: "${{ vars.AZURE_TENANT_ID }}", subscription-id: "${{ vars.AZURE_SUBSCRIPTION_ID }}" }
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: { terraform_version: "1.9.8", terraform_wrapper: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: maven, cache-dependency-path: services/**/pom.xml }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Names and keys for this run
+        run: |
+          mkdir -p evidence
+          suffix="$(openssl rand -hex 3)"
+          {
+            echo "TF_VAR_suffix=$suffix"
+            echo "TF_VAR_expires=$(date -u -d '+1 day' +%F)"
+            echo "TF_VAR_ssh_public_key=$(ssh-keygen -q -t rsa -b 3072 -N '' -f "$RUNNER_TEMP/rsa" && cat "$RUNNER_TEMP/rsa.pub")"
+          } >> "$GITHUB_ENV"
+      - run: |
+          terraform -chdir=infra/azure init -input=false
+          for kind in Microsoft.ContainerService Microsoft.Web Microsoft.EventGrid Microsoft.EventHub Microsoft.ServiceBus Microsoft.PolicyInsights Microsoft.Insights Microsoft.OperationsManagement; do
+            az provider register --namespace "$kind" --output none
+          done
+      - name: Price-heavy parts, planned but never built
+        run: terraform -chdir=infra/azure plan -input=false -var enable_edge=true -target=module.edge | tail -5
+      - run: terraform -chdir=infra/azure apply -input=false -auto-approve
+      - name: Test everything
+        run: scripts/azure-test.sh evidence/azure.md
+      - name: Drift check
+        run: terraform -chdir=infra/azure plan -input=false -detailed-exitcode > drift.txt && echo "| ✅ No drift | the plan is empty after deployment |" >> evidence/azure.md || { tail -40 drift.txt; echo "| ❌ Drift | see the log |" >> evidence/azure.md; }
+      - name: Remove everything
+        if: always() && !inputs.keep
+        run: |
+          terraform -chdir=infra/azure destroy -input=false -auto-approve || true
+          group="rg-palisadoes-dev-$TF_VAR_suffix"
+          if [[ "$(az group exists --name "$group")" == true ]]; then az group delete --name "$group" --yes; fi
+          echo "| ✅ Removed | nothing left to pay for |" >> evidence/azure.md
+      - if: always()
+        run: cat evidence/azure.md >> "$GITHUB_STEP_SUMMARY"

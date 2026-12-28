@@ -1,0 +1,258 @@
+name: Palisadoes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Smart contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: contracts } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: v1.7.1 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci && git clone -q --depth 1 --branch v1.9.7 https://github.com/foundry-rs/forge-std lib/forge-std
+      - name: Unit, fuzz and invariant tests
+        run: |
+          mkdir -p ../evidence
+          forge test | tee test.txt
+          { echo '```'; tail -1 test.txt; echo '```'; } > ../evidence/contracts.md
+      - name: Slither security scan, fails on medium or worse
+        run: |
+          pip install -q slither-analyzer==0.11.5
+          slither . --filter-paths 'node_modules|lib|test' --exclude-informational --exclude-optimization --fail-medium
+      - name: Wallets, live on a local chain
+        env:
+          # Anvil's published test key. Worthless by design.
+          DEPLOYER_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+        run: |
+          forge build
+          anvil --hardfork prague > anvil.log & sleep 3
+          node scripts/wallets.mjs | tee wallets.txt
+          { echo; sed 's/^/- /' wallets.txt; } >> ../evidence/contracts.md
+      - uses: actions/upload-artifact@v7
+        with: { name: contracts-out, path: contracts/out }
+      - uses: actions/upload-artifact@v7
+        with: { name: evidence-contracts, path: evidence }
+
+  services:
+    name: Java services
+    needs: contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: maven, cache-dependency-path: services/**/pom.xml }
+      - uses: actions/download-artifact@v8
+        with: { name: contracts-out, path: contracts/out }
+      - name: Create a software HSM
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq softhsm2 opensc
+          export PKCS11_PIN=$(openssl rand -hex 4)
+          echo "::add-mask::$PKCS11_PIN"
+          echo "PKCS11_CONFIG=$(scripts/hsm-setup.sh "$RUNNER_TEMP/hsm")" >> "$GITHUB_ENV"
+          echo "PKCS11_PIN=$PKCS11_PIN" >> "$GITHUB_ENV"
+          echo "SOFTHSM2_CONF=$RUNNER_TEMP/hsm/softhsm2.conf" >> "$GITHUB_ENV"
+      - name: Unit and integration tests
+        run: mvn -B -ntp -f services/pom.xml verify
+      - name: Benchmarks
+        run: java -jar services/benchmarks/target/benchmarks.jar -rf json -rff bench.json
+      - name: Evidence
+        if: always()
+        run: python3 scripts/evidence.py services bench.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: evidence-services, path: evidence }
+      - uses: actions/upload-artifact@v7
+        with: { name: jars, path: "services/*/target/*-app.jar", if-no-files-found: error }
+
+  drills:
+    name: Performance drills
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: lab }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready" --health-interval 2s --health-retries 30
+    env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: lab }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: mkdir -p evidence && java --enable-preview --source 21 performance/JvmDrills.java evidence/drills-jvm.md
+      - run: performance/sql-drills.sh evidence/drills-sql.md
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: evidence-drills, path: evidence }
+
+  solana:
+    name: Solana
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with: { path: solana/target, key: "solana-${{ hashFiles('solana/Cargo.lock') }}" }
+      - run: cargo test --locked --manifest-path solana/Cargo.toml
+
+  infrastructure:
+    name: Infrastructure code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: { terraform_version: "1.9.8", terraform_wrapper: false }
+      - name: Terraform
+        run: |
+          terraform fmt -recursive -diff infra
+          for stack in infra/azure infra/gcp; do
+            terraform -chdir="$stack" init -backend=false -input=false
+            terraform -chdir="$stack" validate
+          done
+      - name: Bicep to ARM
+        run: az bicep install && az bicep build --file infra/bicep/network.bicep --stdout | jq '.resources | length'
+      - name: Helm chart
+        run: |
+          helm lint deploy/helm/palisadoes
+          helm template palisadoes deploy/helm/palisadoes > /dev/null
+      - name: Azure Functions
+        run: pip install -q pytest -r functions/requirements.txt && python -m pytest -q functions
+      - run: shellcheck -S warning scripts/*.sh performance/*.sh
+
+  security:
+    name: Dependency and secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: { scan-type: fs, scanners: "vuln,secret,misconfig", severity: "HIGH,CRITICAL", ignore-unfixed: true, format: table }
+      - name: Fail on a leaked secret
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: { scan-type: fs, scanners: secret, exit-code: "1", skip-setup-trivy: true }
+
+  end-to-end:
+    name: Whole platform
+    needs: services
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: jars, path: services }
+      - run: scripts/up.sh
+      - run: mkdir -p evidence && python3 scripts/e2e.py evidence/e2e.md
+      - name: Load test
+        run: |
+          TOKEN="$(scripts/token.sh .run/jwt.pem load 'read write')"
+          docker run --rm --network host -v "$PWD/performance:/load:ro" -e "TOKEN=$TOKEN" -e "RUN=$GITHUB_RUN_ID" \
+            grafana/k6:2.4.0 run --quiet /load/load.js | tee k6.txt
+          { echo '```'; grep -E 'http_req_duration|checks|http_reqs|p\(95\)' k6.txt; echo '```'; } > evidence/load.md
+      - name: Logs, if something failed
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 150 ledger payments gateway besu1 mq temporal
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: evidence-end-to-end, path: evidence }
+
+  kubernetes:
+    name: Kubernetes
+    needs: services
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: jars, path: services }
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with: { cluster_name: lab }
+      - name: Build and load images
+        run: |
+          for service in ledger-service payments-service; do
+            docker build -q -f deploy/docker/Dockerfile --target service --build-arg "SERVICE=$service" -t "palisadoes/$service:lab" .
+          done
+          docker build -q -f deploy/docker/Dockerfile --target gateway -t palisadoes/chain-gateway:lab .
+          kind load docker-image --name lab palisadoes/ledger-service:lab palisadoes/payments-service:lab palisadoes/chain-gateway:lab
+          (cd contracts && npm ci --silent)
+      - name: Drills
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REVISION: ${{ github.sha }}
+        run: mkdir -p evidence && scripts/kind-drills.sh evidence/kubernetes.md
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: evidence-kubernetes, path: evidence }
+
+  release:
+    name: Signed images
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [end-to-end, kubernetes, solana, infrastructure, drills, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, packages: write, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: jars, path: services }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - name: Build, push, list contents, sign, verify
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          mkdir -p evidence
+          printf '| Image | Signed by |\n|---|---|\n' > evidence/release.md
+          for service in ledger-service payments-service chain-gateway; do
+            target=service; [[ $service == chain-gateway ]] && target=gateway
+            image="$prefix/$service"
+            docker build -q -f deploy/docker/Dockerfile --target "$target" --build-arg "SERVICE=$service" -t "$image:latest" -t "$image:$GITHUB_SHA" .
+            docker push -q "$image:$GITHUB_SHA"
+            docker push -q "$image:latest"
+            digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")"
+            syft -q "$digest" -o spdx-json > "sbom-$service.json"
+            cosign sign --yes "$digest"
+            cosign attest --yes --type spdxjson --predicate "sbom-$service.json" "$digest"
+            cosign verify "$digest" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-identity-regexp "^https://github.com/$GITHUB_REPOSITORY/" > /dev/null
+            echo "| \`${digest#ghcr.io/}\` | this workflow |" >> evidence/release.md
+          done
+      - uses: actions/upload-artifact@v7
+        with: { name: evidence-release, path: evidence }
+
+  scoreboard:
+    name: Scoreboard
+    if: always()
+    needs: [contracts, services, drills, solana, infrastructure, security, end-to-end, kubernetes, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: evidence-*, path: evidence, merge-multiple: true }
+      - name: What was proven in this run
+        env: { NEEDS: "${{ toJSON(needs) }}" }
+        run: python3 scripts/scoreboard.py | tee SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: { name: scoreboard, path: SCOREBOARD.md }

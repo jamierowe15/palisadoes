@@ -1,0 +1,108 @@
+{{- range $name, $svc := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: { app: {{ $name }} }
+spec:
+  replicas: {{ $svc.replicas }}
+  strategy:
+    {{- if eq (int $svc.replicas) 1 }}
+    type: Recreate
+    {{- else }}
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+    {{- end }}
+  selector:
+    matchLabels: { app: {{ $name }} }
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+        {{- with $.Values.serviceAccount.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      serviceAccountName: palisadoes
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: "{{ $.Values.registry }}/{{ $name }}:{{ $.Values.tag }}"
+          ports: [{ name: http, containerPort: {{ $svc.port }} }]
+          env:
+            - { name: JWT_PUBLIC_KEY, value: "file:/secrets/jwt.pub.pem" }
+            - { name: KAFKA, value: {{ $.Values.urls.kafka | quote }} }
+            - { name: TEMPORAL, value: {{ $.Values.urls.temporal | quote }} }
+            - { name: OTLP, value: {{ $.Values.urls.telemetry | quote }} }
+            - { name: LEDGER_URL, value: "http://ledger-service:8081" }
+            - { name: CHAIN_URL, value: "http://chain-gateway:8083" }
+            - { name: CHAIN_RPC, value: {{ $.Values.urls.chain | quote }} }
+            - { name: TOKEN_ADDRESS, value: {{ $.Values.tokenAddress | quote }} }
+            - { name: MQ_ENABLED, value: {{ $.Values.mq.enabled | quote }} }
+            {{- if $svc.database }}
+            - { name: DB_URL, value: "jdbc:postgresql://postgres:5432/{{ $svc.database }}" }
+            {{- end }}
+          envFrom: [{ secretRef: { name: {{ $.Values.secretName }} } }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+          resources: {{ toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: secrets, mountPath: /secrets, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: secrets
+          secret:
+            secretName: {{ $.Values.secretName }}
+            items: [{ key: JWT_PUBLIC_PEM, path: jwt.pub.pem }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: { app: {{ $name }} }
+  ports: [{ port: {{ $svc.port }}, targetPort: http }]
+---
+{{- if gt (int $svc.replicas) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: {{ $name }} }
+---
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: palisadoes
+  {{- with .Values.serviceAccount.annotations }}
+  annotations: {{ toYaml . | nindent 4 }}
+  {{- end }}
+---
+# Nothing outside this namespace may call the services.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: same-namespace-only
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress: [{ from: [{ podSelector: {} }] }]

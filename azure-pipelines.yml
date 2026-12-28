@@ -1,0 +1,14 @@
+# The Java stage of .github/workflows/ci.yml, for a team that runs Azure DevOps.
+trigger: [main]
+pool: { vmImage: ubuntu-latest }
+steps:
+  - task: Cache@2
+    inputs: { key: 'maven | "$(Agent.OS)" | services/**/pom.xml', path: $(HOME)/.m2/repository }
+  - task: Maven@4
+    inputs:
+      mavenPomFile: services/pom.xml
+      goals: test
+      javaHomeOption: JDKVersion
+      jdkVersionOption: "1.21"
+      publishJUnitResults: true
+      testResultsFiles: "**/surefire-reports/TEST-*.xml"

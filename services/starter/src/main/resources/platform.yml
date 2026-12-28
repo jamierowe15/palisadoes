@@ -1,0 +1,37 @@
+# Defaults shared by every service. Each application.yml imports this file.
+spring:
+  threads.virtual.enabled: true
+  jpa.open-in-view: false
+  datasource:
+    username: ${DB_USER:palisadoes}
+    password: ${DB_PASSWORD:palisadoes}
+    hikari:
+      # Small on purpose. Virtual threads are cheap, database connections are not: extra requests wait here.
+      maximum-pool-size: ${DB_POOL:16}
+      connection-timeout: 3000
+  kafka:
+    bootstrap-servers: ${KAFKA:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      auto-offset-reset: earliest
+      isolation-level: read-committed
+      enable-auto-commit: false
+    listener.ack-mode: record
+  security.oauth2.resourceserver.jwt.public-key-location: ${JWT_PUBLIC_KEY:classpath:/dev-only.pub.pem}
+palisadoes.service-token: ${SERVICE_TOKEN:}
+server.shutdown: graceful
+management:
+  endpoints.web.exposure.include: health,metrics
+  endpoint.health.probes.enabled: true
+  tracing.sampling.probability: 1.0
+  otlp:
+    tracing.endpoint: ${OTLP:http://localhost:4318}/v1/traces
+    metrics.export:
+      url: ${OTLP:http://localhost:4318}/v1/metrics
+      step: 5s
+      enabled: ${OTLP_ENABLED:false}
+  metrics.distribution.percentiles-histogram:
+    http.server.requests: true

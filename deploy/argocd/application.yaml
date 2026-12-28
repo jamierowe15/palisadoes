@@ -1,0 +1,22 @@
+# Argo CD keeps the cluster equal to this repository. A change made by hand is put back.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: palisadoes
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: REVISION
+    path: deploy/helm/palisadoes
+    helm:
+      parameters:
+        - { name: registry, value: palisadoes }
+        - { name: tag, value: lab }
+        - { name: tokenAddress, value: TOKEN_ADDRESS }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: palisadoes
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

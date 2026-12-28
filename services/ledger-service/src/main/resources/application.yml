@@ -1,0 +1,7 @@
+spring:
+  application.name: ledger-service
+  config.import: classpath:platform.yml
+  datasource.url: ${DB_URL:jdbc:postgresql://localhost:5432/ledger}
+  jpa.hibernate.ddl-auto: validate
+  kafka.consumer.group-id: ledger
+server.port: 8081

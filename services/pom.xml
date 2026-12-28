@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+  <groupId>ca.palisadoes</groupId>
+  <artifactId>palisadoes</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>core</module>
+    <module>starter</module>
+    <module>ledger-service</module>
+    <module>payments-service</module>
+    <module>chain-gateway</module>
+    <module>benchmarks</module>
+  </modules>
+
+  <properties>
+    <java.version>21</java.version>
+    <temporal.version>1.31.0</temporal.version>
+    <resilience4j.version>2.3.0</resilience4j.version>
+    <web3j.version>4.14.0</web3j.version>
+    <mq.version>3.5.15</mq.version>
+    <jmh.version>1.37</jmh.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>ca.palisadoes</groupId><artifactId>core</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>ca.palisadoes</groupId><artifactId>starter</artifactId><version>${project.version}</version></dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Unit tests end in Test and need nothing. Integration tests end in IT and need Docker. -->
+      <plugin><artifactId>maven-failsafe-plugin</artifactId></plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.13</version>
+        <executions>
+          <execution><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>report</id><phase>test</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

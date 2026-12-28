@@ -1,0 +1,120 @@
+# The whole platform. scripts/up.sh creates the keys and settings this file reads from .env.
+name: palisadoes
+
+x-besu: &besu
+  image: hyperledger/besu:26.12.0
+  volumes: ["./.run/besu:/network:ro"]
+  environment: { BESU_OPTS: "-Xmx512m" }
+  healthcheck: { disable: true }
+
+x-service: &service
+  restart: on-failure
+  environment: &service-env
+    JWT_PUBLIC_KEY: file:/run/lab/jwt.pub.pem
+    SERVICE_TOKEN: ${SERVICE_TOKEN}
+    KAFKA: kafka:9092
+    OTLP: http://telemetry:4318
+    OTLP_ENABLED: "true"
+  mem_limit: 768m
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: palisadoes, POSTGRES_PASSWORD: palisadoes }
+    volumes: ["./deploy/docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: { test: ["CMD", "psql", "-U", "palisadoes", "-c", "select 1", "chain"], interval: 2s, retries: 30 }
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_HEAP_OPTS: "-Xmx512m"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+  mq:
+    image: icr.io/ibm-messaging/mq:latest
+    environment: { LICENSE: accept, MQ_QMGR_NAME: QM1, MQ_APP_PASSWORD: passw0rd }
+
+  temporal:
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/tmp/temporal.db"]
+    ports: ["8233:8233"]
+
+  telemetry:
+    image: grafana/otel-lgtm:0.44.0
+    volumes:
+      - ./deploy/docker/dashboard.json:/otel-lgtm/palisadoes.json:ro
+      - ./deploy/docker/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/palisadoes.yaml:ro
+    ports: ["3000:3000", "3200:3200", "9090:9090"]
+
+  besu1: { <<: *besu, command: "--node-private-key-file=/network/node1.key ${BESU_OPTIONS}", networks: { default: { ipv4_address: 172.28.5.11 } }, ports: ["8545:8545"] }
+  besu2: { <<: *besu, command: "--node-private-key-file=/network/node2.key ${BESU_OPTIONS}" }
+  besu3: { <<: *besu, command: "--node-private-key-file=/network/node3.key ${BESU_OPTIONS}" }
+  besu4: { <<: *besu, command: "--node-private-key-file=/network/node4.key ${BESU_OPTIONS}" }
+
+  # Sits between the gateway and the chain, so tests can cut the connection.
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/toxiproxy.json"]
+    volumes: ["./deploy/docker/toxiproxy.json:/toxiproxy.json:ro"]
+    ports: ["8474:8474"]
+    depends_on: [besu1]
+
+  hsm-setup:
+    image: palisadoes/hsm-setup
+    environment: { PKCS11_PIN: "${PKCS11_PIN}" }
+    volumes: ["hsm:/hsm"]
+
+  ledger:
+    <<: *service
+    image: palisadoes/ledger-service
+    environment: { <<: *service-env, DB_URL: "jdbc:postgresql://postgres:5432/ledger" }
+    volumes: ["./.run/jwt.pub.pem:/run/lab/jwt.pub.pem:ro"]
+    ports: ["8081:8081"]
+    depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_started } }
+
+  gateway:
+    <<: *service
+    image: palisadoes/chain-gateway
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:postgresql://postgres:5432/chain
+      CHAIN_RPC: http://toxiproxy:8545
+      TOKEN_ADDRESS: ${TOKEN_ADDRESS:-}
+      PKCS11_CONFIG: /hsm/pkcs11.cfg
+      PKCS11_PIN: ${PKCS11_PIN}
+      SOFTHSM2_CONF: /hsm/softhsm2.conf
+    volumes: ["./.run/jwt.pub.pem:/run/lab/jwt.pub.pem:ro", "hsm:/hsm"]
+    ports: ["8083:8083"]
+    depends_on:
+      hsm-setup: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+
+  payments:
+    <<: *service
+    image: palisadoes/payments-service
+    environment:
+      <<: *service-env
+      TEMPORAL: temporal:7233
+      MQ_HOST: mq(1414)
+      LEDGER_URL: http://ledger:8081
+      CHAIN_URL: http://gateway:8083
+    volumes: ["./.run/jwt.pub.pem:/run/lab/jwt.pub.pem:ro"]
+    ports: ["8082:8082"]
+    depends_on: [temporal, mq, ledger]
+
+volumes:
+  hsm:
+
+networks:
+  default:
+    ipam: { config: [{ subnet: 172.28.0.0/16 }] }
