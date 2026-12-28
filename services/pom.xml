@@ -25,7 +25,7 @@
     <java.version>21</java.version>
     <temporal.version>1.31.0</temporal.version>
     <resilience4j.version>2.3.0</resilience4j.version>
-    <web3j.version>4.14.0</web3j.version>
+    <web3j.version>6.2.0</web3j.version>
     <mq.version>3.5.15</mq.version>
     <jmh.version>1.37</jmh.version>
   </properties>
