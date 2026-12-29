@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.web3j.crypto.Hash;
 import org.web3j.crypto.RawTransaction;
+import org.web3j.crypto.TransactionDecoder;
 import org.web3j.protocol.core.methods.response.TransactionReceipt;
 
 /**
@@ -172,7 +173,10 @@ public class TransactionDesk {
             BigInteger tip = bump(t.tip());
             BigInteger maxFee = bump(t.maxFee()).max(currentBaseFee().shiftLeft(1).add(tip));
             String data = ChainClient.callData(t.kind().equals("MINT") ? "mint" : "burn", t.paymentRef(), t.wallet(), t.amount());
-            String raw = signed(t.nonce(), chain.estimateGas(signer.address(), data), data, tip, maxFee);
+            // Reuse the first gas limit. A new estimate may run on top of the waiting transaction itself, and the
+            // contract would then refuse the reference as already used.
+            BigInteger gas = TransactionDecoder.decode(t.raw()).getGasLimit();
+            String raw = signed(t.nonce(), gas, data, tip, maxFee);
             tx.executeWithoutResult(status -> {
                 rememberHash(Hash.sha3(raw), t.ref());
                 jdbc.sql("update chain_tx set raw = ?, hash = ?, tip = ?, max_fee = ?, sent_at = now() where ref = ?")
