@@ -186,8 +186,10 @@ jobs:
       - name: Load test
         run: |
           TOKEN="$(scripts/token.sh .run/jwt.pem load 'read write')"
-          docker run --rm --network host -v "$PWD/performance:/load:ro" -e "TOKEN=$TOKEN" -e "RUN=$GITHUB_RUN_ID" \
-            grafana/k6:2.4.0 run --quiet /load/load.js | tee k6.txt
+          (sleep 40; echo "== Halfway through, on $(nproc) processors"; uptime; docker stats --no-stream --format '{{.CPUPerc}}\t{{.MemUsage}}\t{{.Name}}' | sort -rn) > busy.txt &
+          docker run --rm --network host -v "$PWD/performance:/load:ro" -e "TOKEN=$TOKEN" -e "RUN=$GITHUB_RUN_ID" -e "CPUS=$(nproc)" \
+            grafana/k6:2.4.0 run --quiet /load/load.js | tee k6.txt || { cat busy.txt; exit 1; }
+          cat busy.txt
           { echo '```'; grep -E 'http_req_duration|checks|http_reqs|p\(95\)' k6.txt; echo '```'; } > evidence/load.md
       - name: Logs, if something failed
         if: failure()

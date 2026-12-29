@@ -93,15 +93,17 @@ reason="$(kubectl get pods -l job-name=heap-fixed -o jsonpath='{.items[0].status
 [[ "$reason" == OOMKilled ]] || fail "Heap drill" "$reason"
 pass "Java heap and container limits" "-Xmx512m in 256 MB: OOMKilled. MaxRAMPercentage: $(kubectl logs job/heap-follows-limit)"
 
-# GitOps. Needs a public repository, because Argo CD reads it like anyone else would.
-if [[ -n "${REPO_URL:-}" ]] && git ls-remote "$REPO_URL" >/dev/null 2>&1; then
+# GitOps. Needs a public repository, because Argo CD reads it like anyone else would. Ask with curl, not git: the
+# checkout step leaves its login behind for git, so git can read a private repository that Argo CD cannot.
+if [[ -n "${REPO_URL:-}" ]] && curl -sfo /dev/null "$REPO_URL"; then
   helm uninstall palisadoes --wait
   kubectl create namespace argocd
   kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/core-install.yaml >/dev/null
   kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
   sed -e "s#REPO_URL#$REPO_URL#" -e "s#REVISION#$REVISION#" -e "s#TOKEN_ADDRESS#$token_address#" deploy/argocd/application.yaml | kubectl apply -f -
   for _ in $(seq 120); do kubectl get deployment ledger-service >/dev/null 2>&1 && break; sleep 3; done
-  kubectl rollout status deployment/ledger-service --timeout=300s || fail "Argo CD"
+  kubectl rollout status deployment/ledger-service --timeout=300s \
+    || fail "Argo CD" "$(kubectl -n argocd get application palisadoes -o jsonpath='{.status.conditions[*].message}' | tr '\n|' '  ')"
   kubectl scale deployment ledger-service --replicas=5
   for _ in $(seq 60); do [[ "$(kubectl get deployment ledger-service -o jsonpath='{.spec.replicas}')" == 2 ]] && break; sleep 3; done
   [[ "$(kubectl get deployment ledger-service -o jsonpath='{.spec.replicas}')" == 2 ]] || fail "Argo CD drift"

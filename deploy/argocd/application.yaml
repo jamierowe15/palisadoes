@@ -1,11 +1,22 @@
 # Argo CD keeps the cluster equal to this repository. A change made by hand is put back.
+# The project limits it to one repository and one namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: palisadoes
+  namespace: argocd
+spec:
+  sourceRepos: [REPO_URL]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: palisadoes }
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: palisadoes
   namespace: argocd
 spec:
-  project: default
+  project: palisadoes
   source:
     repoURL: REPO_URL
     targetRevision: REVISION

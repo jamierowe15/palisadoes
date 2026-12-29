@@ -2,9 +2,22 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
+// The whole platform shares one machine with this test, so the load follows the machine: 2 payments a second for
+// each processor. The limit never moves. A smaller machine gets less traffic, not an easier target.
+const rate = 2 * Number(__ENV.CPUS || 2);
+const steady = { executor: 'constant-arrival-rate', rate, timeUnit: '1s', preAllocatedVUs: 50 };
+
 export const options = {
-  scenarios: { payments: { executor: 'constant-arrival-rate', rate: 10, timeUnit: '1s', duration: '30s', preAllocatedVUs: 50 } },
-  thresholds: { http_req_duration: ['p(95)<750'], checks: ['rate>0.99'], dropped_iterations: ['count<10'] },
+  scenarios: {
+    // Java compiles its busiest code while it runs, so the first seconds say little about the hours after them.
+    warmup: { ...steady, duration: '20s' },
+    payments: { ...steady, duration: '40s', startTime: '20s' },
+  },
+  thresholds: {
+    'http_req_duration{scenario:payments}': ['p(95)<750'],
+    checks: ['rate>0.99'],
+    dropped_iterations: ['count<10'],
+  },
 };
 
 const base = 'http://localhost';

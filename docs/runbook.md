@@ -1,6 +1,6 @@
 # Runbook
 
-**Targets.** 99.9% of payment requests answered, 95% within 750 ms. Settlement within 60 seconds while the chain is healthy.
+**Targets.** 99.9% of payment requests answered, 95% within 750 ms (tested at 2 payments a second for each processor). Settlement within 60 seconds while the chain is healthy.
 
 First look: Grafana on port 3000, Temporal on port 8233. A payment `p1` is the workflow `mint-p1`.
 

@@ -47,6 +47,9 @@ services:
   temporal:
     image: temporalio/temporal:latest
     command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/tmp/temporal.db"]
+    # In memory, because this one-file database is slow on a busy disk. It lasts as long as the container.
+    # Production runs Temporal on PostgreSQL, where a restart loses nothing.
+    tmpfs: ["/tmp"]
     ports: ["8233:8233"]
 
   telemetry:
