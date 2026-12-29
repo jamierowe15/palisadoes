@@ -202,7 +202,7 @@ jobs:
     name: Kubernetes
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -210,7 +210,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { name: jars, path: services }
       - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
-        with: { cluster_name: lab }
+        with: { cluster_name: lab, config: deploy/kind/cluster.yaml, wait: 0s }
       - name: Build and load images
         run: |
           for service in ledger-service payments-service; do
@@ -247,14 +247,22 @@ jobs:
       - name: Build, push, list contents, sign, verify
         run: |
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          push() { # GitHub can refuse a package it created a moment ago, so wait and try again.
+            for pause in 10 20 40 60 0; do
+              docker push -q "$1" && return
+              echo "GitHub refused $1. Trying again in $pause seconds."
+              sleep "$pause"
+            done
+            return 1
+          }
           mkdir -p evidence
           printf '| Image | Signed by |\n|---|---|\n' > evidence/release.md
           for service in ledger-service payments-service chain-gateway; do
             target=service; [[ $service == chain-gateway ]] && target=gateway
             image="$prefix/$service"
             docker build -q -f deploy/docker/Dockerfile --target "$target" --build-arg "SERVICE=$service" -t "$image:latest" -t "$image:$GITHUB_SHA" .
-            docker push -q "$image:$GITHUB_SHA"
-            docker push -q "$image:latest"
+            push "$image:$GITHUB_SHA"
+            push "$image:latest"
             digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_SHA")"
             syft -q "$digest" -o spdx-json > "sbom-$service.json"
             cosign sign --yes "$digest"

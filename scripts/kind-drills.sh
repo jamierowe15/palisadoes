@@ -10,7 +10,7 @@ ns=palisadoes
 mkdir -p "$run"
 printf '| Drill | Result |\n|---|---|\n' > "$report"
 pass() { echo "✅ $1: $2"; echo "| ✅ $1 | $2 |" >> "$report"; }
-fail() { echo "❌ $*" >&2; echo "| ❌ $1 | ${2:-} |" >> "$report"; kubectl -n "$ns" get pods >&2; kubectl -n "$ns" logs -l 'app in (ledger-service,payments-service,chain-gateway)' --tail 60 --prefix >&2 || true; exit 1; }
+fail() { echo "❌ $*" >&2; echo "| ❌ $1 | ${2:-} |" >> "$report"; kubectl -n "$ns" get pods -o wide >&2; kubectl -n "$ns" logs deployment/temporal --tail 30 >&2 || true; kubectl -n "$ns" logs -l 'app in (ledger-service,payments-service,chain-gateway)' --tail 60 --prefix >&2 || true; exit 1; }
 finish() {
   local code=$?
   jobs -p | xargs -r kill 2>/dev/null || true
@@ -20,6 +20,12 @@ finish() {
   fi
 }
 trap finish EXIT
+
+echo "== Network"
+kubectl apply --server-side -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/calico.yaml >/dev/null
+kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+kubectl wait --for=condition=ready node --all --timeout=120s
+kubectl -n kube-system rollout status deployment/coredns --timeout=180s
 
 kubectl create namespace "$ns"
 kubectl config set-context --current --namespace "$ns"
@@ -48,32 +54,49 @@ api="$(scripts/token.sh "$run/jwt.pem" maker 'read write')"
 # would break every time a drill kills the pod behind it.
 kubectl run toolbox --image=curlimages/curl:8.10.1 --restart=Never --command -- sleep infinity
 kubectl wait --for=condition=ready pod/toolbox --timeout=120s
-call() {
-  kubectl exec toolbox -- curl -sS --max-time 20 --retry 20 --retry-all-errors --retry-delay 1 \
+call() { # Two limits: one for the service, and one for kubectl itself, whose connection can also hang.
+  timeout -k 5 15 kubectl exec toolbox -- curl -sS --max-time 8 \
     -H "Authorization: Bearer $api" -H 'Content-Type: application/json' "$@"
 }
 wallet=0x1111111111111111111111111111111111111111
 ledger=http://ledger-service:8081
 payments=http://payments-service:8082
-must() { # must <what> <curl arguments>: stops with the server's own words if the call is refused
-  local what="$1" out; shift
-  out="$(call --fail-with-body "$@" 2>&1)" || fail "$what" "$(tail -3 <<<"$out" | tr '\n|' '  ')"
+must() { # must <what> <curl arguments>: repeats for a minute, then stops with the server's own words. Repeats are safe.
+  local what="$1" out="" end=$((SECONDS + 60)); shift
+  while (( SECONDS < end )); do
+    out="$(call --fail-with-body "$@" 2>&1)" && return
+    echo "   $what, trying again: $(tail -1 <<<"$out")"
+    sleep 2
+  done
+  fail "$what" "$(tail -3 <<<"${out:-no answer}" | tr '\n|' '  ')"
 }
 pay() { # pay <id> [command to run while it is in progress]
-  local state=""
+  local state="" reply="" end
   must "Open an account" -X PUT "$ledger/accounts/ACC-K8S" -d "{\"owner\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"deposit\":100000}"
   must "Submit $1" -X POST "$payments/payments" -H "Idempotency-Key: $1" \
     -d "{\"account\":\"ACC-K8S\",\"customer\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"amount\":500}"
   if [[ -n "${2:-}" ]]; then eval "$2"; fi
-  for _ in $(seq 120); do
-    state="$(call "$payments/payments/$1" 2>/dev/null | jq -r .state 2>/dev/null || true)"
+  end=$((SECONDS + 240))
+  while (( SECONDS < end )); do
+    reply="$(call "$payments/payments/$1" 2>&1 || true)"
+    state="$(jq -r .state 2>/dev/null <<<"$reply" || true)"
     [[ "$state" == SETTLED ]] && return
     sleep 1
   done
-  fail "Payment $1" "$state"
+  fail "Payment $1" "${state:-no state}. Last answer: $(tail -1 <<<"$reply" | tr '|' ' ')"
 }
 pay plain
 pass "Payment on Kubernetes" "settled"
+
+# The same call from another namespace must get no answer.
+kubectl -n default run outsider --image=curlimages/curl:8.10.1 --restart=Never --command -- sleep infinity
+kubectl -n default wait --for=condition=ready pod/outsider --timeout=120s
+health="http://ledger-service.$ns.svc.cluster.local:8081/actuator/health/liveness"
+must "Reach the ledger from its own namespace" "$health"
+code=0
+timeout -k 5 30 kubectl -n default exec outsider -- curl -s --max-time 5 -o /dev/null "$health" || code=$?
+[[ $code == 28 ]] || fail "Network policy" "expected the call to time out (28), got $code"
+pass "Network policy" "the ledger answers its own namespace and ignores the others"
 
 pay podkill "kubectl delete pod -l app=payments-service --grace-period=0 --force >/dev/null 2>&1"
 pass "Every payments pod killed mid-payment" "settled by the replacement pods"

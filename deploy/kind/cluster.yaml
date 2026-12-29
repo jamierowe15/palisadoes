@@ -1,0 +1,7 @@
+# The test cluster. It comes without its own network, because the built-in one can stall for minutes when network
+# policies are in force. scripts/kind-drills.sh installs Calico instead, which enforces them.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  podSubnet: 192.168.0.0/16
