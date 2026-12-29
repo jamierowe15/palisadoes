@@ -16,6 +16,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.kafka.config.TopicBuilder;
+import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
@@ -78,6 +80,19 @@ public class PlatformAutoConfiguration {
         @Bean
         OutboxRelay outboxRelay(JdbcClient jdbc, KafkaTemplate<String, String> kafka) {
             return new OutboxRelay(jdbc, kafka);
+        }
+
+        /**
+         * Both services declare every topic, because either may start first. If a listener subscribes to a topic
+         * that does not exist, Kafka creates it with one partition, and events on the others go unheard for minutes.
+         */
+        @Bean
+        KafkaAdmin.NewTopics topics() {
+            return new KafkaAdmin.NewTopics(
+                    TopicBuilder.name("ledger.redemptions").partitions(6).build(),
+                    TopicBuilder.name("ledger.redemptions.dead").partitions(1).build(),
+                    TopicBuilder.name("chain.redemptions").partitions(6).build(),
+                    TopicBuilder.name("chain.redemptions.dead").partitions(1).build());
         }
 
         /**

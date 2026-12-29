@@ -11,7 +11,15 @@ mkdir -p "$run"
 printf '| Drill | Result |\n|---|---|\n' > "$report"
 pass() { echo "✅ $1: $2"; echo "| ✅ $1 | $2 |" >> "$report"; }
 fail() { echo "❌ $*" >&2; echo "| ❌ $1 | ${2:-} |" >> "$report"; kubectl -n "$ns" get pods >&2; kubectl -n "$ns" logs -l 'app in (ledger-service,payments-service,chain-gateway)' --tail 60 --prefix >&2 || true; exit 1; }
-trap 'jobs -p | xargs -r kill 2>/dev/null || true' EXIT
+finish() {
+  local code=$?
+  jobs -p | xargs -r kill 2>/dev/null || true
+  if [[ $code != 0 ]] && ! grep -q '❌' "$report"; then
+    trap - EXIT
+    fail "Unexpected stop" "the last step ended with code $code"
+  fi
+}
+trap finish EXIT
 
 kubectl create namespace "$ns"
 kubectl config set-context --current --namespace "$ns"
@@ -36,24 +44,33 @@ install lab --wait --timeout 6m || fail "Helm install"
 pass "Helm install" "3 services ready"
 
 api="$(scripts/token.sh "$run/jwt.pem" maker 'read write')"
-forward() { kubectl port-forward "service/$1" "$2:$2" >/dev/null 2>&1 & echo $! ; }
-call() { curl -s --retry 10 --retry-all-errors --retry-delay 1 -H "Authorization: Bearer $api" -H 'Content-Type: application/json' "$@"; }
+# Calls come from a small pod inside the cluster, the way another service would make them. A tunnel from outside
+# would break every time a drill kills the pod behind it.
+kubectl run toolbox --image=curlimages/curl:8.10.1 --restart=Never --command -- sleep infinity
+kubectl wait --for=condition=ready pod/toolbox --timeout=120s
+call() {
+  kubectl exec toolbox -- curl -sS --max-time 20 --retry 20 --retry-all-errors --retry-delay 1 \
+    -H "Authorization: Bearer $api" -H 'Content-Type: application/json' "$@"
+}
 wallet=0x1111111111111111111111111111111111111111
-pay() {
-  local ledger payments state=""
-  ledger="$(forward ledger-service 8081)"; payments="$(forward payments-service 8082)"
-  sleep 3
-  call -X PUT localhost:8081/accounts/ACC-K8S -d "{\"owner\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"deposit\":100000}" >/dev/null
-  call -X POST localhost:8082/payments -H "Idempotency-Key: $1" -d "{\"account\":\"ACC-K8S\",\"customer\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"amount\":500}" >/dev/null
-  [[ -n "${2:-}" ]] && eval "$2"
+ledger=http://ledger-service:8081
+payments=http://payments-service:8082
+must() { # must <what> <curl arguments>: stops with the server's own words if the call is refused
+  local what="$1" out; shift
+  out="$(call --fail-with-body "$@" 2>&1)" || fail "$what" "$(tail -3 <<<"$out" | tr '\n|' '  ')"
+}
+pay() { # pay <id> [command to run while it is in progress]
+  local state=""
+  must "Open an account" -X PUT "$ledger/accounts/ACC-K8S" -d "{\"owner\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"deposit\":100000}"
+  must "Submit $1" -X POST "$payments/payments" -H "Idempotency-Key: $1" \
+    -d "{\"account\":\"ACC-K8S\",\"customer\":\"Nadia Brown\",\"wallet\":\"$wallet\",\"amount\":500}"
+  if [[ -n "${2:-}" ]]; then eval "$2"; fi
   for _ in $(seq 120); do
-    kill -0 "$payments" 2>/dev/null || payments="$(forward payments-service 8082)"
-    state="$(call localhost:8082/payments/"$1" | jq -r .state 2>/dev/null || true)"
-    [[ "$state" == SETTLED ]] && break
+    state="$(call "$payments/payments/$1" 2>/dev/null | jq -r .state 2>/dev/null || true)"
+    [[ "$state" == SETTLED ]] && return
     sleep 1
   done
-  kill "$ledger" "$payments" 2>/dev/null || true
-  [[ "$state" == SETTLED ]] || fail "Payment $1" "$state"
+  fail "Payment $1" "$state"
 }
 pay plain
 pass "Payment on Kubernetes" "settled"
@@ -62,7 +79,9 @@ pay podkill "kubectl delete pod -l app=payments-service --grace-period=0 --force
 pass "Every payments pod killed mid-payment" "settled by the replacement pods"
 
 kubectl rollout status deployment/payments-service --timeout=180s
-if install does-not-exist --atomic --timeout 60s 2>/dev/null; then fail "Bad release" "was accepted"; fi
+undo=--atomic # Helm 4 renamed it
+if helm upgrade --help | grep -q -- --rollback-on-failure; then undo=--rollback-on-failure; fi
+if install does-not-exist "$undo" --timeout 60s 2>/dev/null; then fail "Bad release" "was accepted"; fi
 kubectl rollout status deployment/ledger-service --timeout=180s
 [[ "$(kubectl get deployment ledger-service -o jsonpath='{.spec.template.spec.containers[0].image}')" == "$registry/ledger-service:lab" ]] \
   || fail "Rollback"

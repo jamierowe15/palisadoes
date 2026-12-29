@@ -76,6 +76,12 @@ def supply():
     return call("GET", f"{CHAIN}/supply")[1]
 
 
+def toxic(enabled):
+    urllib.request.urlopen(urllib.request.Request(
+        "http://localhost:8474/proxies/chain", json.dumps({"enabled": enabled}).encode(), method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": "lab"}), timeout=10).read()
+
+
 def step(title):
     def register(function):
         started = time.time()
@@ -166,12 +172,6 @@ def crash():
     until("crash", "SETTLED", 180)
     assert balance() == before - 1_000
     assert supply()["contract"] == tokens + 1_000
-
-
-def toxic(enabled):
-    urllib.request.urlopen(urllib.request.Request(
-        "http://localhost:8474/proxies/chain", json.dumps({"enabled": enabled}).encode(), method="POST",
-        headers={"Content-Type": "application/json", "User-Agent": "lab"}), timeout=10).read()
 
 
 @step("Gateway killed after signing: no double mint")

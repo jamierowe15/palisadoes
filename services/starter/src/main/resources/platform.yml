@@ -19,6 +19,9 @@ spring:
       auto-offset-reset: earliest
       isolation-level: read-committed
       enable-auto-commit: false
+      properties:
+        # Notice new partitions within 10 seconds. The default is 5 minutes.
+        metadata.max.age.ms: 10000
     listener.ack-mode: record
   security.oauth2.resourceserver.jwt.public-key-location: ${JWT_PUBLIC_KEY:classpath:/dev-only.pub.pem}
 palisadoes.service-token: ${SERVICE_TOKEN:}
