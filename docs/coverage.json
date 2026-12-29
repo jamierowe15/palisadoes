@@ -45,7 +45,7 @@
   {"area": "Payments", "skill": "Tamper-evident audit log", "proof": "AuditLog, e2e.py", "job": "end-to-end", "link": "services/core/src/main/java/ca/palisadoes/core/AuditLog.java"},
   {"area": "Platform", "skill": "Docker, Helm, Kubernetes, network policy", "proof": "deploy/", "job": "kubernetes", "link": "deploy"},
   {"area": "Platform", "skill": "Failed release rolls back on its own", "proof": "kind-drills.sh", "job": "kubernetes", "link": "scripts/kind-drills.sh"},
-  {"area": "Platform", "skill": "GitOps with Argo CD, drift undone", "proof": "kind-drills.sh", "job": "kubernetes", "link": "deploy/argocd/application.yaml"},
+  {"area": "Platform", "skill": "GitOps with Argo CD, drift undone", "proof": "kind-drills.sh", "job": "kubernetes", "drill": "GitOps with Argo CD", "link": "deploy/argocd/application.yaml"},
   {"area": "Platform", "skill": "Metrics and traces across services: OpenTelemetry, Grafana", "proof": "e2e.py: tracing", "job": "end-to-end", "link": "deploy/docker/dashboard.json"},
   {"area": "Platform", "skill": "Image signing, SBOM, provenance", "proof": "release job", "job": "release", "link": ".github/workflows/ci.yml"},
   {"area": "Platform", "skill": "Dependency, secret and configuration scanning", "proof": "security job", "job": "security", "link": ".github/workflows/ci.yml"},
