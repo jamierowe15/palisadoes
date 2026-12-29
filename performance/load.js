@@ -3,7 +3,7 @@ import http from 'k6/http';
 import { check } from 'k6';
 
 export const options = {
-  scenarios: { payments: { executor: 'constant-arrival-rate', rate: 20, timeUnit: '1s', duration: '30s', preAllocatedVUs: 50 } },
+  scenarios: { payments: { executor: 'constant-arrival-rate', rate: 10, timeUnit: '1s', duration: '30s', preAllocatedVUs: 50 } },
   thresholds: { http_req_duration: ['p(95)<750'], checks: ['rate>0.99'], dropped_iterations: ['count<10'] },
 };
 

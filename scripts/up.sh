@@ -64,7 +64,11 @@ for port in 8081 8082 8083; do
     sleep 2
   done
   docker compose ps
-  docker compose logs --tail 80 ledger payments gateway
+  docker compose logs --tail 60 ledger payments gateway
+  echo "== First errors"
+  for service in ledger payments gateway; do
+    docker compose logs --no-log-prefix "$service" | grep -m 6 -E 'APPLICATION FAILED|Description:|Caused by:|Error:|Exception' || true
+  done
   echo "The service on port $port did not start" >&2
   exit 1
 done

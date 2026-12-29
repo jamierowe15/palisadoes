@@ -58,6 +58,13 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21, cache: maven, cache-dependency-path: services/**/pom.xml }
       - run: mvn -B -ntp -f services/pom.xml -pl '!benchmarks' -DskipTests package
+      - name: Each program starts its own application, not the launcher again
+        run: |
+          for jar in services/*/target/*-app.jar; do
+            start="$(unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -n 's/^Start-Class: //p')"
+            echo "$jar starts $start"
+            [[ "$start" == ca.palisadoes.* ]]
+          done
       - uses: actions/upload-artifact@v7
         with: { name: jars, path: "services/*/target/*-app.jar", if-no-files-found: error }
 
