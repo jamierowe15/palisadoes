@@ -1,4 +1,4 @@
-<p align="center"><a href="docs/design.md"><img src="docs/art/banner.svg" alt="Palisadoes: a bank ledger, a blockchain, and one safe road between them" width="100%"></a></p>
+<p align="center"><a href="https://jamierowe15.github.io/palisadoes/"><img src="docs/art/banner.svg" alt="Palisadoes: a bank ledger, a blockchain, and one safe road between them" width="100%"></a></p>
 
 <p align="center">
 <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="Latest test run"></a>
@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-<a href="docs/design.md"><img src="docs/art/button-site.svg" height="42" alt="Open the live site"></a>
-<a href="scripts/e2e.py"><img src="docs/art/button-break.svg" height="42" alt="Break a payment"></a>
-<a href="../../actions/workflows/ci.yml"><img src="docs/art/button-results.svg" height="42" alt="Latest results"></a>
+<a href="https://jamierowe15.github.io/palisadoes/"><img src="docs/art/button-site.svg" height="42" alt="Open the live site"></a>
+<a href="https://jamierowe15.github.io/palisadoes/#break"><img src="docs/art/button-break.svg" height="42" alt="Break a payment"></a>
+<a href="https://jamierowe15.github.io/palisadoes/#proof"><img src="docs/art/button-results.svg" height="42" alt="Latest results"></a>
 <a href="docs/design.md"><img src="docs/art/button-design.svg" height="42" alt="Design"></a>
 <a href="#run-it"><img src="docs/art/button-start.svg" height="42" alt="Run it"></a>
 </p>
