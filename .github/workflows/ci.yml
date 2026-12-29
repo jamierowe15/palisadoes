@@ -208,7 +208,8 @@ jobs:
 
   release:
     name: Signed images
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Signing writes the repository's name to a public log, so a private repository skips it.
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private }}
     needs: [end-to-end, kubernetes, solana, infrastructure, drills, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20

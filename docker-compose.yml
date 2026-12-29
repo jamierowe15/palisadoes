@@ -4,7 +4,7 @@ name: palisadoes
 x-besu: &besu
   image: hyperledger/besu:26.12.0
   volumes: ["./.run/besu:/network:ro"]
-  environment: { BESU_OPTS: "-Xmx512m" }
+  environment: { BESU_OPTS: "-Xmx320m" }
   healthcheck: { disable: true }
 
 x-service: &service

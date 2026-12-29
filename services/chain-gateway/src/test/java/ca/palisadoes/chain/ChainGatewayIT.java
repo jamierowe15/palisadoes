@@ -69,6 +69,8 @@ class ChainGatewayIT {
     static void chain(DynamicPropertyRegistry registry) {
         registry.add("palisadoes.chain.rpc-url", ChainGatewayIT::rpcUrl);
         registry.add("palisadoes.chain.local-key", () -> KEY);
+        // The build machine also has an HSM set up, for SigningTest. Its key has no permission on this chain.
+        registry.add("palisadoes.chain.pkcs11-config", () -> "");
         registry.add("palisadoes.chain.token", ChainGatewayIT::deployToken);
     }
 
@@ -132,6 +134,18 @@ class ChainGatewayIT {
     @Autowired ChainClient chain;
     @Autowired JdbcClient jdbc;
 
+    /** 400 callers share 16 database connections. One that times out waiting tries again, as a real caller would. */
+    private void mintUntilAccepted(String ref) {
+        while (true) {
+            try {
+                desk.mint(ref, WALLET, 10);
+                return;
+            } catch (org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException busy) {
+                Thread.yield();
+            }
+        }
+    }
+
     private void untilFinal(String ref) {
         await().atMost(Duration.ofSeconds(60)).until(() -> desk.find(ref).orElseThrow().status().equals("FINAL"));
     }
@@ -143,8 +157,8 @@ class ChainGatewayIT {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             for (int i = 0; i < 200; i++) {
                 String ref = run + "-" + i;
-                executor.submit(() -> desk.mint(ref, WALLET, 10));
-                executor.submit(() -> desk.mint(ref, WALLET, 10)); // every request is sent twice
+                executor.submit(() -> mintUntilAccepted(ref));
+                executor.submit(() -> mintUntilAccepted(ref)); // every request is sent twice
             }
         }
         await().atMost(Duration.ofSeconds(90)).until(() -> jdbc.sql(
@@ -207,5 +221,6 @@ class ChainGatewayIT {
         String ref = UUID.randomUUID().toString();
         desk.mint(ref, WALLET, 5);
         assertThrows(Refused.class, () -> desk.mint(ref, WALLET, 6));
+        untilFinal("mint:" + ref); // so that it cannot disturb the next test's totals
     }
 }

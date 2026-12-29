@@ -48,6 +48,7 @@ class ChainClient {
 
     private final Web3j node;
     private final String token;
+    private volatile long chainId;
 
     ChainClient(Web3j node, GatewayApplication.Settings settings) {
         this.node = node;
@@ -68,8 +69,12 @@ class ChainClient {
                 List.of(new Bytes32(ref32(paymentRef)), new Address(wallet), new Uint256(amount)), List.of()));
     }
 
+    /** Asked once: a chain never changes its id, and this is needed for every signature. */
     long chainId() {
-        return ask(node.ethChainId()).getChainId().longValueExact();
+        if (chainId == 0) {
+            chainId = ask(node.ethChainId()).getChainId().longValueExact();
+        }
+        return chainId;
     }
 
     long nonceOf(String address) {
