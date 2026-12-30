@@ -13,9 +13,11 @@ urls:
 tokenAddress: ""
 mq:
   enabled: false
+telemetry:
+  enabled: true
 resources:
   requests: { cpu: 100m, memory: 448Mi }
-  limits: { memory: 768Mi }
+  limits: { memory: 1Gi }
 services:
   ledger-service:
     port: 8081

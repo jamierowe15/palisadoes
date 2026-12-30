@@ -36,6 +36,7 @@ spec:
             - { name: KAFKA, value: {{ $.Values.urls.kafka | quote }} }
             - { name: TEMPORAL, value: {{ $.Values.urls.temporal | quote }} }
             - { name: OTLP, value: {{ $.Values.urls.telemetry | quote }} }
+            - { name: OTLP_ENABLED, value: {{ $.Values.telemetry.enabled | quote }} }
             - { name: LEDGER_URL, value: "http://ledger-service:8081" }
             - { name: CHAIN_URL, value: "http://chain-gateway:8083" }
             - { name: CHAIN_RPC, value: {{ $.Values.urls.chain | quote }} }

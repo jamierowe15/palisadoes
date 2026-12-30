@@ -4,7 +4,10 @@ FROM eclipse-temurin:21-jre-noble AS base
 RUN useradd --uid 10001 --no-create-home app
 WORKDIR /app
 # The heap follows the container's memory limit. A fixed -Xmx above the limit gets the process killed.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseZGC -XX:+ZGenerational -XX:+ExitOnOutOfMemoryError"
+# ZGC lets the heap grow to its limit, and Java needs about as much again for code, threads and network buffers.
+# With a bigger share, Kubernetes kills the service without a word in its log.
+ENV MALLOC_ARENA_MAX=2
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40 -XX:+UseZGC -XX:+ZGenerational -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "-jar", "app.jar"]
 
 FROM base AS service

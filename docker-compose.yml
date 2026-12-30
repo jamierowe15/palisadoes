@@ -15,7 +15,7 @@ x-service: &service
     KAFKA: kafka:9092
     OTLP: http://telemetry:4318
     OTLP_ENABLED: "true"
-  mem_limit: 768m
+  mem_limit: 1g
 
 services:
   postgres:

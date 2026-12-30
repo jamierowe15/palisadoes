@@ -10,7 +10,15 @@ ns=palisadoes
 mkdir -p "$run"
 printf '| Drill | Result |\n|---|---|\n' > "$report"
 pass() { echo "✅ $1: $2"; echo "| ✅ $1 | $2 |" >> "$report"; }
-fail() { echo "❌ $*" >&2; echo "| ❌ $1 | ${2:-} |" >> "$report"; kubectl -n "$ns" get pods -o wide >&2; kubectl -n "$ns" logs deployment/temporal --tail 30 >&2 || true; kubectl -n "$ns" logs -l 'app in (ledger-service,payments-service,chain-gateway)' --tail 60 --prefix >&2 || true; exit 1; }
+fail() { echo "❌ $*" >&2; echo "| ❌ $1 | ${2:-} |" >> "$report"; kubectl -n "$ns" get pods -o wide >&2; kubectl -n "$ns" logs deployment/temporal --tail 30 >&2 || true; kubectl -n "$ns" logs -l 'app in (ledger-service,payments-service,chain-gateway)' --tail 60 --prefix >&2 || true; echo "== Why containers ended" >&2; endings >&2 || true; exit 1; }
+endings() { # One line for each service container that ended: pod, reason, exit code
+  kubectl -n "$ns" get pods -l 'app in (ledger-service,payments-service,chain-gateway)' -o json \
+    | jq -r '.items[] | .metadata.name as $pod | .status.containerStatuses[]? | (.lastState.terminated, .state.terminated) | select(.) | "\($pod) \(.reason) \(.exitCode)"'
+}
+no_crash() { # A payment can survive a crash, so look for crashes too
+  local ended; ended="$(endings)"
+  [[ -z "$ended" ]] || fail "$1" "a service crashed: $(tr '\n' ' ' <<<"$ended")"
+}
 finish() {
   local code=$?
   jobs -p | xargs -r kill 2>/dev/null || true
@@ -45,7 +53,7 @@ openssl rsa -in "$run/jwt.pem" -pubout -out "$run/jwt.pub.pem" 2>/dev/null
 kubectl create secret generic palisadoes-secrets --from-file=JWT_PUBLIC_PEM="$run/jwt.pub.pem" \
   --from-literal=SERVICE_TOKEN="$(scripts/token.sh "$run/jwt.pem" platform 'read write')" --from-literal=LOCAL_KEY="$LOCAL_KEY"
 
-install() { helm upgrade --install palisadoes deploy/helm/palisadoes --set registry="$registry" --set tag="$1" --set tokenAddress="$token_address" "${@:2}"; }
+install() { helm upgrade --install palisadoes deploy/helm/palisadoes --set registry="$registry" --set tag="$1" --set tokenAddress="$token_address" --set telemetry.enabled=false "${@:2}"; }
 install lab --wait --timeout 6m || fail "Helm install"
 pass "Helm install" "3 services ready"
 
@@ -86,7 +94,8 @@ pay() { # pay <id> [command to run while it is in progress]
   fail "Payment $1" "${state:-no state}. Last answer: $(tail -1 <<<"$reply" | tr '|' ' ')"
 }
 pay plain
-pass "Payment on Kubernetes" "settled"
+no_crash "Payment on Kubernetes"
+pass "Payment on Kubernetes" "settled, and no service crashed"
 
 # The same call from another namespace must get no answer.
 kubectl -n default run outsider --image=curlimages/curl:8.10.1 --restart=Never --command -- sleep infinity
@@ -99,6 +108,7 @@ timeout -k 5 30 kubectl -n default exec outsider -- curl -s --max-time 5 -o /dev
 pass "Network policy" "the ledger answers its own namespace and ignores the others"
 
 pay podkill "kubectl delete pod -l app=payments-service --grace-period=0 --force >/dev/null 2>&1"
+no_crash "Every payments pod killed mid-payment"
 pass "Every payments pod killed mid-payment" "settled by the replacement pods"
 
 kubectl rollout status deployment/payments-service --timeout=180s
