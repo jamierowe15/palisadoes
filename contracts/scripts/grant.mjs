@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { Contract, JsonRpcProvider, NonceManager, Wallet, id, parseEther } from "ethers";
 
 const operator = process.argv[2];
-const provider = new JsonRpcProvider(process.env.RPC_URL ?? "http://127.0.0.1:8545");
+const provider = new JsonRpcProvider(process.env.RPC_URL ?? "http://127.0.0.1:8545", undefined, { cacheTimeout: -1 });
 const deployer = new NonceManager(new Wallet(process.env.DEPLOYER_KEY, provider));
 const { token } = JSON.parse(await readFile("deployments/addresses.json", "utf8"));
 const contract = new Contract(token, ["function grantRole(bytes32,address)", "function hasRole(bytes32,address) view returns (bool)"], deployer);
