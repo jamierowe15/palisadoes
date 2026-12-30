@@ -2,9 +2,9 @@
 
 <p align="center">
 <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="Latest test run"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-1d8a94" alt="MIT licence"></a>
-<a href="docs/skills.md"><img src="https://img.shields.io/badge/skills-58_mapped_to_tests-d8694f" alt="List of skills and where each is proven"></a>
-<a href="docs/decisions.md"><img src="https://img.shields.io/badge/decisions-written_down-5b4b94" alt="Decision record"></a>
+<a href="LICENSE"><img src="docs/art/pills/licence.svg" height="36" alt="MIT licence"></a>
+<a href="docs/skills.md"><img src="docs/art/pills/skills.svg" height="36" alt="List of skills and where each is proven"></a>
+<a href="docs/decisions.md"><img src="docs/art/pills/decisions.svg" height="36" alt="Decision record"></a>
 </p>
 
 <p align="center">
@@ -103,34 +103,34 @@ Pick a tile. Each opens a short page with the links that matter.
 Each badge says what that tool does here, and where to see it.
 
 **Services**<br>
-<a href="docs/tour/java.md"><img src="https://img.shields.io/badge/Java_21-e76f00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"></a>
-<a href="docs/tour/spring-boot.md"><img src="https://img.shields.io/badge/Spring_Boot-6db33f?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot"></a>
-<a href="docs/tour/temporal.md"><img src="https://img.shields.io/badge/Temporal-141414?style=for-the-badge&logo=temporal&logoColor=white" alt="Temporal"></a>
-<a href="docs/tour/kafka.md"><img src="https://img.shields.io/badge/Kafka-231f20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Kafka"></a>
-<a href="docs/tour/ibm-mq.md"><img src="https://img.shields.io/badge/IBM_MQ-0f62fe?style=for-the-badge&logo=&logoColor=white" alt="IBM MQ"></a>
-<a href="docs/tour/postgresql.md"><img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
+<a href="docs/tour/java.md"><img src="docs/art/pills/java.svg" height="42" alt="Java 21"></a>
+<a href="docs/tour/spring-boot.md"><img src="docs/art/pills/spring-boot.svg" height="42" alt="Spring Boot"></a>
+<a href="docs/tour/temporal.md"><img src="docs/art/pills/temporal.svg" height="42" alt="Temporal"></a>
+<a href="docs/tour/kafka.md"><img src="docs/art/pills/kafka.svg" height="42" alt="Kafka"></a>
+<a href="docs/tour/ibm-mq.md"><img src="docs/art/pills/ibm-mq.svg" height="42" alt="IBM MQ"></a>
+<a href="docs/tour/postgresql.md"><img src="docs/art/pills/postgresql.svg" height="42" alt="PostgreSQL"></a>
 
 **Blockchain**<br>
-<a href="docs/tour/solidity.md"><img src="https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white" alt="Solidity"></a>
-<a href="docs/tour/openzeppelin.md"><img src="https://img.shields.io/badge/OpenZeppelin-4e5ee4?style=for-the-badge&logo=openzeppelin&logoColor=white" alt="OpenZeppelin"></a>
-<a href="docs/tour/foundry.md"><img src="https://img.shields.io/badge/Foundry-8f3b45?style=for-the-badge&logo=&logoColor=white" alt="Foundry"></a>
-<a href="docs/tour/besu.md"><img src="https://img.shields.io/badge/Hyperledger_Besu-2f3134?style=for-the-badge&logo=&logoColor=white" alt="Hyperledger Besu"></a>
-<a href="docs/tour/web3j.md"><img src="https://img.shields.io/badge/web3j-1d8a94?style=for-the-badge&logo=&logoColor=white" alt="web3j"></a>
-<a href="docs/tour/ethers.md"><img src="https://img.shields.io/badge/ethers.js-2535a0?style=for-the-badge&logo=ethers&logoColor=white" alt="ethers.js"></a>
-<a href="docs/tour/solana.md"><img src="https://img.shields.io/badge/Solana-9945ff?style=for-the-badge&logo=solana&logoColor=white" alt="Solana"></a>
-<a href="docs/tour/rust.md"><img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
+<a href="docs/tour/solidity.md"><img src="docs/art/pills/solidity.svg" height="42" alt="Solidity"></a>
+<a href="docs/tour/openzeppelin.md"><img src="docs/art/pills/openzeppelin.svg" height="42" alt="OpenZeppelin"></a>
+<a href="docs/tour/foundry.md"><img src="docs/art/pills/foundry.svg" height="42" alt="Foundry"></a>
+<a href="docs/tour/besu.md"><img src="docs/art/pills/besu.svg" height="42" alt="Hyperledger Besu"></a>
+<a href="docs/tour/web3j.md"><img src="docs/art/pills/web3j.svg" height="42" alt="web3j"></a>
+<a href="docs/tour/ethers.md"><img src="docs/art/pills/ethers.svg" height="42" alt="ethers.js"></a>
+<a href="docs/tour/solana.md"><img src="docs/art/pills/solana.svg" height="42" alt="Solana"></a>
+<a href="docs/tour/rust.md"><img src="docs/art/pills/rust.svg" height="42" alt="Rust"></a>
 
 **Platform**<br>
-<a href="docs/tour/docker.md"><img src="https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
-<a href="docs/tour/kubernetes.md"><img src="https://img.shields.io/badge/Kubernetes-326ce5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes"></a>
-<a href="docs/tour/helm.md"><img src="https://img.shields.io/badge/Helm-0f1689?style=for-the-badge&logo=helm&logoColor=white" alt="Helm"></a>
-<a href="docs/tour/argo-cd.md"><img src="https://img.shields.io/badge/Argo_CD-ef7b4d?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD"></a>
-<a href="docs/tour/terraform.md"><img src="https://img.shields.io/badge/Terraform-844fba?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform"></a>
-<a href="docs/tour/azure.md"><img src="https://img.shields.io/badge/Azure-0078d4?style=for-the-badge&logo=&logoColor=white" alt="Azure"></a>
-<a href="docs/tour/github-actions.md"><img src="https://img.shields.io/badge/GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
-<a href="docs/tour/opentelemetry.md"><img src="https://img.shields.io/badge/OpenTelemetry-425cc7?style=for-the-badge&logo=opentelemetry&logoColor=white" alt="OpenTelemetry"></a>
-<a href="docs/tour/grafana.md"><img src="https://img.shields.io/badge/Grafana-f46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana"></a>
-<a href="docs/tour/k6.md"><img src="https://img.shields.io/badge/k6-7d64ff?style=for-the-badge&logo=k6&logoColor=white" alt="k6"></a>
+<a href="docs/tour/docker.md"><img src="docs/art/pills/docker.svg" height="42" alt="Docker"></a>
+<a href="docs/tour/kubernetes.md"><img src="docs/art/pills/kubernetes.svg" height="42" alt="Kubernetes"></a>
+<a href="docs/tour/helm.md"><img src="docs/art/pills/helm.svg" height="42" alt="Helm"></a>
+<a href="docs/tour/argo-cd.md"><img src="docs/art/pills/argo-cd.svg" height="42" alt="Argo CD"></a>
+<a href="docs/tour/terraform.md"><img src="docs/art/pills/terraform.svg" height="42" alt="Terraform"></a>
+<a href="docs/tour/azure.md"><img src="docs/art/pills/azure.svg" height="42" alt="Azure"></a>
+<a href="docs/tour/github-actions.md"><img src="docs/art/pills/github-actions.svg" height="42" alt="GitHub Actions"></a>
+<a href="docs/tour/opentelemetry.md"><img src="docs/art/pills/opentelemetry.svg" height="42" alt="OpenTelemetry"></a>
+<a href="docs/tour/grafana.md"><img src="docs/art/pills/grafana.svg" height="42" alt="Grafana"></a>
+<a href="docs/tour/k6.md"><img src="docs/art/pills/k6.svg" height="42" alt="k6"></a>
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
