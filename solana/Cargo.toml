@@ -1,6 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 [package]
 name = "palisadoes-deposit"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "MIT"
 description = "Tokenized deposits on Solana, with Token-2022"

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 """Drives the running platform like a customer, a teller and a saboteur, and checks the money after each step."""
 import json
 import subprocess

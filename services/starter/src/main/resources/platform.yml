@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Defaults shared by every service. Each application.yml imports this file.
 spring:
   threads.virtual.enabled: true

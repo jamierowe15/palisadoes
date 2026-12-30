@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Run once in Azure Cloud Shell (portal.azure.com, the >_ button). Lets one GitHub repository sign in to your
 # subscription without a password. Usage: bash azure-connect.sh <github-owner/repository>
 set -euo pipefail

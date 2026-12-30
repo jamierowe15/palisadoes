@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Creates a software HSM with a non-extractable secp256k1 key called "treasury".
 # The key is generated inside the token. A throwaway certificate is stored beside it, because Java's PKCS#11
 # key store only lists private keys that have one.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 variable "subscription_id" { type = string }
 
 variable "environment" {

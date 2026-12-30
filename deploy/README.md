@@ -10,3 +10,6 @@
 | Grafana dashboard | [dashboard.json](docker/dashboard.json) |
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 package ca.palisadoes.starter;
 
 import java.util.UUID;

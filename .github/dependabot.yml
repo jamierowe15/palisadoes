@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Security fixes still arrive for everything. Routine updates are limited to the workflow actions, in one pull request,
 # because a jump to a new major version of a library deserves a person's attention.
 version: 2

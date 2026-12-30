@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Throwaway versions of what the services need, for the kind cluster only.
 apiVersion: apps/v1
 kind: Deployment

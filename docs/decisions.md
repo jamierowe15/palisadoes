@@ -1,4 +1,4 @@
-# Decisions
+# <a href="README.md"><img src="art/icon-workflow.svg" width="40" align="center" alt="All documents"></a> Decisions
 
 | # | Decision | Why | What it costs |
 |---|---|---|---|
@@ -21,3 +21,10 @@
 | Token standards | Adopt OpenZeppelin | Reviewed by many. Ours would be reviewed by one |
 | Custody in production | Buy | Certified hardware, insurance and round-the-clock cover. The code here is for understanding it |
 | Ledger rules | Build | This is the business itself |
+
+---
+
+[Back: Design](design.md) · [Front page](../README.md) · [Next: Security](security.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

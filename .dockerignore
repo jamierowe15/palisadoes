@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 **
 !services/*/target/*-app.jar
 !scripts/hsm-setup.sh

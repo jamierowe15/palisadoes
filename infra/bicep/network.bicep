@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // The network module again, in Azure's own language. The Terraform version is the one that gets deployed.
 // This one is compiled to an ARM template and compared with Azure ("what-if") without changing anything.
 @description('Short name used in every resource name')

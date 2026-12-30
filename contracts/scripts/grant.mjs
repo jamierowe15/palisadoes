@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // Usage: node scripts/grant.mjs <address>. Lets the gateway's signing key mint and burn, and gives it gas money.
 import { readFile } from "node:fs/promises";
 import { Contract, JsonRpcProvider, NonceManager, Wallet, id, parseEther } from "ethers";

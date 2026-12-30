@@ -16,3 +16,6 @@ Plain Java 21 with no dependencies, so every rule can be read and tested without
 The tests are in [PaymentRulesTest](src/test/java/ca/palisadoes/core/PaymentRulesTest.java) and [SigningTest](src/test/java/ca/palisadoes/core/SigningTest.java).
 
 [← Back to the main page](../../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

@@ -12,3 +12,6 @@
 `mvn verify` runs everything. Tests ending in `Test` need nothing. Those ending in `IT` start real PostgreSQL, Kafka, IBM MQ and Anvil containers.
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

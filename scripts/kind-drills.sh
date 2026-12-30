@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Installs the platform on a kind cluster and runs the Kubernetes drills. Expects a cluster, the three images as
 # palisadoes/<service>:lab loaded into it, and contracts compiled. Usage: kind-drills.sh <report.md>
 set -euo pipefail

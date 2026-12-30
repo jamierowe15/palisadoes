@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 """Three small functions, one for each kind of Azure message. The decisions live in rules.py, which needs no cloud."""
 import logging
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 resource "azurerm_log_analytics_workspace" "main" {
   name                = "log-${var.name}"
   location            = var.location

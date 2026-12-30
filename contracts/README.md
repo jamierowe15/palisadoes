@@ -13,3 +13,6 @@
 [Tests](test) cover ordinary use, fuzzing, invariants and attacks. [wallets.mjs](scripts/wallets.mjs) runs account abstraction live on a local chain. The [security review](../docs/security.md) lists what was found and fixed.
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

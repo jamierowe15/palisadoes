@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Three kinds of message, three services:
 #   Service Bus - a payment notice that one worker must handle, with retries and a dead-letter queue.
 #   Event Grid  - "a statement file arrived", pushed to whoever cares.

@@ -1,6 +1,8 @@
-# Design
+# <a href="README.md"><img src="art/icon-folder.svg" width="40" align="center" alt="All documents"></a> Design
 
 **Goal.** Every token is backed by exactly one cent held in the ledger, whatever fails.
+
+<a href="tour/services.md"><img src="art/architecture.svg" alt="Architecture diagram. Opens the services page" width="100%"></a>
 
 ## Services
 
@@ -38,3 +40,10 @@ and the inbox table drops repeats.
 Expand, move, contract. Add the new column as nullable, write both, backfill, switch reads, and drop the old column in
 a later release. Every version must work with the schema before and after it, because both run during a rollout. Events
 follow the same rule: fields are added and never renamed, and readers ignore what they do not know.
+
+---
+
+[Back: Azure](azure.md) · [Front page](../README.md) · [Next: Decisions](decisions.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 import { defineConfig } from "hardhat/config";
 
 // Hardhat compiles and deploys. Foundry tests. Both read the same source folder and compiler settings.

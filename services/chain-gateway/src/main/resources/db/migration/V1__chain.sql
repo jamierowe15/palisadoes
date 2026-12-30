@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Jamie Rowe
+-- SPDX-License-Identifier: MIT
 create table chain_tx (
     ref         text primary key,
     kind        text   not null check (kind in ('MINT', 'BURN')),

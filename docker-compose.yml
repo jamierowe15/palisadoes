@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # The whole platform. scripts/up.sh creates the keys and settings this file reads from .env.
 name: palisadoes
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 variable "name" { type = string }
 variable "suffix" { type = string }
 variable "location" { type = string }

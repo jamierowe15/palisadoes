@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 //! Tokenized deposits on Solana. The rules match the Ethereum contract: a payment reference can mint once and
 //! burn once, ever. Here that is enforced by creating a receipt account at an address derived from the reference,
 //! because the same address cannot be created twice.

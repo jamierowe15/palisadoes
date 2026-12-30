@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 package ca.palisadoes.ledger;
 
 import static org.awaitility.Awaitility.await;

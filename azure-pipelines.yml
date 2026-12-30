@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # The Java stage of .github/workflows/ci.yml, for a team that runs Azure DevOps.
 trigger: [main]
 pool: { vmImage: ubuntu-latest }

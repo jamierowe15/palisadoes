@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Builds everything in Azure, tests it, and removes it, in one run. Started by hand only, because it uses credit.
 # One-time setup: docs/azure.md
 name: Azure

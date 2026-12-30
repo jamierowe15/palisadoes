@@ -1,4 +1,4 @@
-# Security
+# <a href="README.md"><img src="art/icon-shield.svg" width="40" align="center" alt="All documents"></a> Security
 
 ## Threats and answers
 
@@ -35,3 +35,10 @@ A self-review, not an independent audit. Real money would need one.
 | Traceability | Audit log, traces, Key Vault audit log |
 | Resilience | Four validators, restart tests, restore drill |
 | Change control | Pull request, tests, signed image, approval on the Azure environment |
+
+---
+
+[Back: Decisions](decisions.md) · [Front page](../README.md) · [Next: Runbook](runbook.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

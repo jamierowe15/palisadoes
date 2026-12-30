@@ -1,4 +1,4 @@
-# Runbook
+# <a href="README.md"><img src="art/icon-info.svg" width="40" align="center" alt="All documents"></a> Runbook
 
 **Targets.** 99.9% of payment requests answered, 95% within 750 ms (tested at 2 payments a second for each processor). Settlement within 60 seconds while the chain is healthy.
 
@@ -33,3 +33,10 @@ restore, run reconciliation before opening for payments, because the chain may k
 
 Before Temporal, Grafana or anything like it goes in: licence, pinned version, who fixes it and how fast, which ports
 and permissions, where it keeps data, how to back it up, how to upgrade, and how to remove it.
+
+---
+
+[Back: Security](security.md) · [Front page](../README.md) · [Next: Azure](azure.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

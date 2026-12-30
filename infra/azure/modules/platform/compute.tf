@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 resource "azurerm_container_registry" "main" {
   name                = "acrpali${var.suffix}"
   location            = var.location

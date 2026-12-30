@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 """Prints which skills this run proved. A row is green only if the job behind it really ran and passed."""
 import datetime
 import json

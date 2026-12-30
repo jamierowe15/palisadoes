@@ -7,6 +7,11 @@
 | [Security](security.md) | Threats, controls and the contract review |
 | [Runbook](runbook.md) | What to do when something breaks |
 | [Azure](azure.md) | How to set up the cloud run |
-| [Coverage](coverage.json) | Every skill, and the file that proves it |
+| [The tour](tour/README.md) | What each part and tool does here |
+| [What the tests do to it](attacks.md) | Eight ways the platform is attacked, and what must happen |
+| [Every skill and its proof](skills.md) | Each skill, and the file that proves it |
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

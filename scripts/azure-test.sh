@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Checks the deployed Azure environment from the outside. Usage: azure-test.sh <report.md>
 set -euo pipefail
 cd "$(dirname "$0")/.."

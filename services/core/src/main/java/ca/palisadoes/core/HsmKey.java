@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 package ca.palisadoes.core;
 
 import ca.palisadoes.core.Secp256k1.Point;

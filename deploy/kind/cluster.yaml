@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # The test cluster. It comes without its own network, because the built-in one can stall for minutes when network
 # policies are in force. scripts/kind-drills.sh installs Calico instead, which enforces them.
 kind: Cluster

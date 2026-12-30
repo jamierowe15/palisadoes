@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Argo CD keeps the cluster equal to this repository. A change made by hand is put back.
 # The project limits it to one repository and one namespace.
 apiVersion: argoproj.io/v1alpha1

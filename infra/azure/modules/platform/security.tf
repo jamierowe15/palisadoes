@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 resource "azurerm_key_vault" "main" {
   name                          = "kv-pali-${var.suffix}"
   location                      = var.location

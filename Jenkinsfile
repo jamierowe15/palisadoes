@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // The Java and contract stages of .github/workflows/ci.yml, for a team that runs Jenkins.
 pipeline {
   agent none

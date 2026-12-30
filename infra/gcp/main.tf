@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # The same ideas on a second cloud: an image registry, and a pipeline that signs in with no stored key.
 # Checked in CI, never deployed.
 terraform {

@@ -13,3 +13,6 @@
 [Set up Azure](../docs/azure.md), then start [the Azure workflow](../../../actions/workflows/azure.yml).
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,1 +1,3 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 azure-functions>=1.21,<2

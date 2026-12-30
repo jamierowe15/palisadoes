@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 """Fails if a link in the documents points to a missing file, or if a picture can be clicked but leads nowhere useful."""
 import json
 import re
@@ -23,9 +25,14 @@ for page in sorted(f for f in files if f.suffix == ".md"):
                 parts.pop() if parts else problems.append(f"{page}: leaves the repository: {target}")
             else:
                 parts.append(part)
+        if "#" in target and Path(*parts) in files and f'name="{target.split("#")[1]}"' not in Path(*parts).read_text(encoding="utf-8"):
+            problems.append(f"{page}: missing section: {target}")
         if Path(*parts) not in known:
             problems.append(f"{page}: missing file: {target}")
+skills = Path("docs/skills.md").read_text(encoding="utf-8")
 for row in json.loads(Path("docs/coverage.json").read_text(encoding="utf-8")):
+    if f"| {row['skill']} | [{row['proof']}](../{row['link']})" not in skills:
+        problems.append(f"docs/skills.md: missing or out of date: {row['skill']}")
     if Path(row["link"]) not in known:
         problems.append(f"docs/coverage.json: missing file: {row['link']}")
 print("\n".join(problems) or "Every link works, and every picture leads somewhere.")

@@ -10,3 +10,6 @@
 Found a security problem? Please follow the [security policy](.github/SECURITY.md) instead of opening an issue.
 
 [← Back to the main page](README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

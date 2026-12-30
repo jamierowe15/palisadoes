@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Starts the platform: makes throwaway keys, creates the four-validator network, deploys the contracts and
 # gives the HSM key permission to mint. Needs Docker, Node 22 and the jars from "mvn package".
 set -euo pipefail

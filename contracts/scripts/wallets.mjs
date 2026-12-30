@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // Account abstraction, live on a local Anvil chain, with a minimal bundler written here.
 //   1. ERC-4337: a customer with no ether pays someone. The bank's paymaster covers the gas.
 //   2. EIP-7702: an ordinary account borrows batch code, and a relayer submits two payments as one.

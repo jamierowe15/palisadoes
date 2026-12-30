@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Prints a signed access token. Usage: token.sh <private-key.pem> <user> <scopes>
 set -euo pipefail
 b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }

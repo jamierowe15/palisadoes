@@ -21,3 +21,6 @@ One run of the Java and database drills:
 Numbers change with the machine. The [latest run](../../../actions/workflows/ci.yml) has fresh ones.
 
 [← Back to the main page](../README.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

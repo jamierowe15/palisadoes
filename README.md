@@ -3,7 +3,7 @@
 <p align="center">
 <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="Latest test run"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-1d8a94" alt="MIT licence"></a>
-<a href="docs/coverage.json"><img src="https://img.shields.io/badge/skills-58_mapped_to_tests-d8694f" alt="List of skills and where each is proven"></a>
+<a href="docs/skills.md"><img src="https://img.shields.io/badge/skills-58_mapped_to_tests-d8694f" alt="List of skills and where each is proven"></a>
 <a href="docs/decisions.md"><img src="https://img.shields.io/badge/decisions-written_down-5b4b94" alt="Decision record"></a>
 </p>
 
@@ -26,20 +26,21 @@ Royal. This project is the same kind of road, between a bank's ledger and a bloc
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
-## <a href="scripts/e2e.py"><img src="docs/art/icon-storm.svg" width="38" align="center" alt="The end-to-end test"></a> What the tests do to it
+## <a href="docs/attacks.md"><img src="docs/art/icon-storm.svg" width="38" align="center" alt="What the tests do to it"></a> What the tests do to it
 
-Every push builds the platform on GitHub's machines and then tries to break it. Each link opens the test that does it.
+Every push builds the platform on GitHub's machines and then tries to break it. Each link explains the attack
+and opens its test.
 
 | | Attack | What must happen |
 |:-:|---|---|
-| 📨 | [The same payment sent 1,000 times at once](services/ledger-service/src/test/java/ca/palisadoes/ledger/LedgerIT.java) | One booking |
-| 💥 | [The payments service killed halfway](scripts/e2e.py) | The payment finishes after the restart, once |
-| ✍️ | [The gateway killed after signing](scripts/e2e.py) | No double mint |
-| ✂️ | [The network to the chain cut](scripts/e2e.py) | Payments wait, then settle |
-| 🗳️ | [Two of four validators stopped](scripts/e2e.py) | Nothing is finalized until one returns |
-| ⏪ | [The chain rewrites its recent history](services/chain-gateway/src/test/java/ca/palisadoes/chain/ChainGatewayIT.java) | The event index unwinds and catches up |
-| ☠️ | [A message that can never be read](services/payments-service/src/test/java/ca/palisadoes/payments/MqIntakeIT.java) | Set aside, and the queue keeps moving |
-| 🔍 | [A wrong amount in the bank statement](services/core/src/main/java/ca/palisadoes/core/Reconciler.java) | Reconciliation names that one payment |
+| 📨 | [The same payment sent 1,000 times at once](docs/attacks.md#same-payment) | One booking |
+| 💥 | [The payments service killed halfway](docs/attacks.md#payments-killed) | The payment finishes after the restart, once |
+| ✍️ | [The gateway killed after signing](docs/attacks.md#gateway-killed) | No double mint |
+| ✂️ | [The network to the chain cut](docs/attacks.md#network-cut) | Payments wait, then settle |
+| 🗳️ | [Two of four validators stopped](docs/attacks.md#validators-stopped) | Nothing is finalized until one returns |
+| ⏪ | [The chain rewrites its recent history](docs/attacks.md#history-rewritten) | The event index unwinds and catches up |
+| ☠️ | [A message that can never be read](docs/attacks.md#unreadable-message) | Set aside, and the queue keeps moving |
+| 🔍 | [A wrong amount in the bank statement](docs/attacks.md#wrong-amount) | Reconciliation names that one payment |
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
@@ -76,58 +77,60 @@ answers with an event, and only then is the customer paid. If the payout fails, 
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
-## <a href="docs/README.md"><img src="docs/art/icon-folder.svg" width="38" align="center" alt="All documents"></a> Find your way around
+## <a href="docs/tour/README.md"><img src="docs/art/icon-folder.svg" width="38" align="center" alt="The tour"></a> Find your way around
+
+Pick a tile. Each opens a short page with the links that matter.
 
 <table>
 <tr>
-<td width="25%" valign="top" align="center"><a href="services/core"><img src="docs/art/icon-ledger.svg" width="56" align="center" alt="The rules in plain Java"></a><br><br><b><a href="services/core">The rules</a></b><br>Money, double entry, ISO 20022 and signing, in plain Java</td>
-<td width="25%" valign="top" align="center"><a href="services"><img src="docs/art/icon-workflow.svg" width="56" align="center" alt="Services"></a><br><br><b><a href="services">Services</a></b><br>Three Spring Boot services and the starter they share</td>
-<td width="25%" valign="top" align="center"><a href="contracts"><img src="docs/art/icon-chain.svg" width="56" align="center" alt="Smart contracts"></a><br><br><b><a href="contracts">Contracts</a></b><br>Tokens, a smart wallet and a paymaster in Solidity</td>
-<td width="25%" valign="top" align="center"><a href="solana"><img src="docs/art/icon-wallet.svg" width="56" align="center" alt="Solana program"></a><br><br><b><a href="solana">Solana</a></b><br>The same rules in Rust, with Anchor and Token-2022</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/rules.md"><img src="docs/art/tiles/rules.svg" width="112" alt="The rules"></a><br><br>Money, double entry, ISO 20022 and signing, in plain Java</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/services.md"><img src="docs/art/tiles/services.svg" width="112" alt="Services"></a><br><br>Three Spring Boot services and the starter they share</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/contracts.md"><img src="docs/art/tiles/contracts.svg" width="112" alt="Contracts"></a><br><br>Tokens, a smart wallet and a paymaster in Solidity</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/solana.md"><img src="docs/art/tiles/solana.svg" width="112" alt="Solana"></a><br><br>The same rules in Rust, with Anchor and Token-2022</td>
 </tr>
 <tr>
-<td valign="top" align="center"><a href="performance"><img src="docs/art/icon-speed.svg" width="56" align="center" alt="Performance drills"></a><br><br><b><a href="performance">Performance</a></b><br>Planted faults, measured before and after the fix</td>
-<td valign="top" align="center"><a href="deploy"><img src="docs/art/icon-play.svg" width="56" align="center" alt="Deployment"></a><br><br><b><a href="deploy">Deployment</a></b><br>Docker, Helm, Argo CD and a Kubernetes lab</td>
-<td valign="top" align="center"><a href="infra"><img src="docs/art/icon-cloud.svg" width="56" align="center" alt="Cloud infrastructure"></a><br><br><b><a href="infra">Cloud</a></b><br>Azure in Terraform and Bicep, with three Functions</td>
-<td valign="top" align="center"><a href="docs/security.md"><img src="docs/art/icon-shield.svg" width="56" align="center" alt="Security review"></a><br><br><b><a href="docs/security.md">Security</a></b><br>Threats, controls and a review of the contracts</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/performance.md"><img src="docs/art/tiles/performance.svg" width="112" alt="Performance"></a><br><br>Planted faults, measured before and after the fix</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/deployment.md"><img src="docs/art/tiles/deployment.svg" width="112" alt="Deployment"></a><br><br>Docker, Helm, Argo CD and a Kubernetes lab</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/cloud.md"><img src="docs/art/tiles/cloud.svg" width="112" alt="Cloud"></a><br><br>Azure in Terraform and Bicep, with three Functions</td>
+<td width="25%" valign="top" align="center"><a href="docs/tour/security.md"><img src="docs/art/tiles/security.svg" width="112" alt="Security"></a><br><br>Threats, controls and a review of the contracts</td>
 </tr>
 </table>
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
-## <a href="docs/coverage.json"><img src="docs/art/icon-messages.svg" width="38" align="center" alt="Skills and proofs"></a> Built with
+## <a href="docs/skills.md"><img src="docs/art/icon-messages.svg" width="38" align="center" alt="Every skill and its proof"></a> Built with
 
-Each badge opens the place where that tool is used.
+Each badge says what that tool does here, and where to see it.
 
 **Services**<br>
-<a href="services/core"><img src="https://img.shields.io/badge/Java_21-e76f00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"></a>
-<a href="services/starter"><img src="https://img.shields.io/badge/Spring_Boot-6db33f?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot"></a>
-<a href="services/payments-service/src/main/java/ca/palisadoes/payments/MintWorkflowImpl.java"><img src="https://img.shields.io/badge/Temporal-141414?style=for-the-badge&logo=temporal&logoColor=white" alt="Temporal"></a>
-<a href="services/starter/src/main/java/ca/palisadoes/starter/OutboxRelay.java"><img src="https://img.shields.io/badge/Kafka-231f20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Kafka"></a>
-<a href="services/payments-service/src/main/java/ca/palisadoes/payments/MqIntake.java"><img src="https://img.shields.io/badge/IBM_MQ-0f62fe?style=for-the-badge&logo=&logoColor=white" alt="IBM MQ"></a>
-<a href="services/ledger-service/src/main/resources/db/migration/V1__ledger.sql"><img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
+<a href="docs/tour/java.md"><img src="https://img.shields.io/badge/Java_21-e76f00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"></a>
+<a href="docs/tour/spring-boot.md"><img src="https://img.shields.io/badge/Spring_Boot-6db33f?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot"></a>
+<a href="docs/tour/temporal.md"><img src="https://img.shields.io/badge/Temporal-141414?style=for-the-badge&logo=temporal&logoColor=white" alt="Temporal"></a>
+<a href="docs/tour/kafka.md"><img src="https://img.shields.io/badge/Kafka-231f20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Kafka"></a>
+<a href="docs/tour/ibm-mq.md"><img src="https://img.shields.io/badge/IBM_MQ-0f62fe?style=for-the-badge&logo=&logoColor=white" alt="IBM MQ"></a>
+<a href="docs/tour/postgresql.md"><img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
 
 **Blockchain**<br>
-<a href="contracts/src"><img src="https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white" alt="Solidity"></a>
-<a href="contracts/src/DepositToken.sol"><img src="https://img.shields.io/badge/OpenZeppelin-4e5ee4?style=for-the-badge&logo=openzeppelin&logoColor=white" alt="OpenZeppelin"></a>
-<a href="contracts/test"><img src="https://img.shields.io/badge/Foundry-8f3b45?style=for-the-badge&logo=&logoColor=white" alt="Foundry"></a>
-<a href="docker-compose.yml"><img src="https://img.shields.io/badge/Hyperledger_Besu-2f3134?style=for-the-badge&logo=&logoColor=white" alt="Hyperledger Besu"></a>
-<a href="services/chain-gateway/src/main/java/ca/palisadoes/chain/TransactionDesk.java"><img src="https://img.shields.io/badge/web3j-1d8a94?style=for-the-badge&logo=&logoColor=white" alt="web3j"></a>
-<a href="contracts/scripts/wallets.mjs"><img src="https://img.shields.io/badge/ethers.js-2535a0?style=for-the-badge&logo=ethers&logoColor=white" alt="ethers.js"></a>
-<a href="solana/src/lib.rs"><img src="https://img.shields.io/badge/Solana-9945ff?style=for-the-badge&logo=solana&logoColor=white" alt="Solana"></a>
-<a href="solana"><img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
+<a href="docs/tour/solidity.md"><img src="https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white" alt="Solidity"></a>
+<a href="docs/tour/openzeppelin.md"><img src="https://img.shields.io/badge/OpenZeppelin-4e5ee4?style=for-the-badge&logo=openzeppelin&logoColor=white" alt="OpenZeppelin"></a>
+<a href="docs/tour/foundry.md"><img src="https://img.shields.io/badge/Foundry-8f3b45?style=for-the-badge&logo=&logoColor=white" alt="Foundry"></a>
+<a href="docs/tour/besu.md"><img src="https://img.shields.io/badge/Hyperledger_Besu-2f3134?style=for-the-badge&logo=&logoColor=white" alt="Hyperledger Besu"></a>
+<a href="docs/tour/web3j.md"><img src="https://img.shields.io/badge/web3j-1d8a94?style=for-the-badge&logo=&logoColor=white" alt="web3j"></a>
+<a href="docs/tour/ethers.md"><img src="https://img.shields.io/badge/ethers.js-2535a0?style=for-the-badge&logo=ethers&logoColor=white" alt="ethers.js"></a>
+<a href="docs/tour/solana.md"><img src="https://img.shields.io/badge/Solana-9945ff?style=for-the-badge&logo=solana&logoColor=white" alt="Solana"></a>
+<a href="docs/tour/rust.md"><img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
 
 **Platform**<br>
-<a href="deploy/docker/Dockerfile"><img src="https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
-<a href="deploy/kind/dependencies.yaml"><img src="https://img.shields.io/badge/Kubernetes-326ce5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes"></a>
-<a href="deploy/helm/palisadoes/templates/services.yaml"><img src="https://img.shields.io/badge/Helm-0f1689?style=for-the-badge&logo=helm&logoColor=white" alt="Helm"></a>
-<a href="deploy/argocd/application.yaml"><img src="https://img.shields.io/badge/Argo_CD-ef7b4d?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD"></a>
-<a href="infra/azure/main.tf"><img src="https://img.shields.io/badge/Terraform-844fba?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform"></a>
-<a href="docs/azure.md"><img src="https://img.shields.io/badge/Azure-0078d4?style=for-the-badge&logo=&logoColor=white" alt="Azure"></a>
-<a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
-<a href="services/starter/src/main/resources/platform.yml"><img src="https://img.shields.io/badge/OpenTelemetry-425cc7?style=for-the-badge&logo=opentelemetry&logoColor=white" alt="OpenTelemetry"></a>
-<a href="deploy/docker/dashboard.json"><img src="https://img.shields.io/badge/Grafana-f46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana"></a>
-<a href="performance/load.js"><img src="https://img.shields.io/badge/k6-7d64ff?style=for-the-badge&logo=k6&logoColor=white" alt="k6"></a>
+<a href="docs/tour/docker.md"><img src="https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a>
+<a href="docs/tour/kubernetes.md"><img src="https://img.shields.io/badge/Kubernetes-326ce5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes"></a>
+<a href="docs/tour/helm.md"><img src="https://img.shields.io/badge/Helm-0f1689?style=for-the-badge&logo=helm&logoColor=white" alt="Helm"></a>
+<a href="docs/tour/argo-cd.md"><img src="https://img.shields.io/badge/Argo_CD-ef7b4d?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD"></a>
+<a href="docs/tour/terraform.md"><img src="https://img.shields.io/badge/Terraform-844fba?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform"></a>
+<a href="docs/tour/azure.md"><img src="https://img.shields.io/badge/Azure-0078d4?style=for-the-badge&logo=&logoColor=white" alt="Azure"></a>
+<a href="docs/tour/github-actions.md"><img src="https://img.shields.io/badge/GitHub_Actions-2088ff?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
+<a href="docs/tour/opentelemetry.md"><img src="https://img.shields.io/badge/OpenTelemetry-425cc7?style=for-the-badge&logo=opentelemetry&logoColor=white" alt="OpenTelemetry"></a>
+<a href="docs/tour/grafana.md"><img src="https://img.shields.io/badge/Grafana-f46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana"></a>
+<a href="docs/tour/k6.md"><img src="https://img.shields.io/badge/k6-7d64ff?style=for-the-badge&logo=k6&logoColor=white" alt="k6"></a>
 
 <p><a href="#top"><img src="docs/art/divider.svg" width="100%" alt="Back to the top"></a></p>
 
@@ -165,7 +168,10 @@ It uses a little credit each time, so it only starts by hand. [Set it up once](d
 [two-party signer](services/core/src/main/java/ca/palisadoes/core/TwoPartySigner.java) shows how MPC works, without the
 proofs that stop a cheating partner. Payment rails and the sanctions list are modelled.
 
-**Read more.** [Design](docs/design.md) · [Decisions](docs/decisions.md) · [Security](docs/security.md) ·
-[Runbook](docs/runbook.md) · [Azure](docs/azure.md) · [Contributing](CONTRIBUTING.md)
+**Read more.** [The tour](docs/tour/README.md) · [Attacks](docs/attacks.md) · [Skills](docs/skills.md) · [Design](docs/design.md) · [Decisions](docs/decisions.md) ·
+[Security](docs/security.md) · [Runbook](docs/runbook.md) · [Azure](docs/azure.md) · [Contributing](CONTRIBUTING.md)
 
 <p align="center"><a href="#top"><img src="docs/art/icon-chain.svg" width="44" alt="Back to the top"></a><br><sub>Released under the <a href="LICENSE">MIT licence</a></sub></p>
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

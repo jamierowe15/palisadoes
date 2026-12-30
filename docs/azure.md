@@ -1,4 +1,4 @@
-# Azure
+# <a href="README.md"><img src="art/icon-cloud.svg" width="40" align="center" alt="All documents"></a> Azure
 
 The **Azure** workflow builds the environment, tests it and removes it in one run. It costs a little credit each time,
 so it only starts by hand.
@@ -33,3 +33,10 @@ Look for a group called `rg-palisadoes-dev-...` in the portal and delete it. Tha
 | Messaging | Service Bus, Event Grid, Event Hubs, one function for each |
 | Monitoring | Log Analytics, Application Insights, a dead-letter alert |
 | Planned only | Azure Firewall, API Management, Front Door |
+
+---
+
+[Back: Runbook](runbook.md) · [Front page](../README.md) · [Next: Design](design.md)
+
+<!-- SPDX-FileCopyrightText: 2026 Jamie Rowe -->
+<!-- SPDX-License-Identifier: MIT -->

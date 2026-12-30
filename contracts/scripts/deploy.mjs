@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // Deploys every contract to the chain at RPC_URL and writes their addresses to deployments/addresses.json.
 import { mkdir, writeFile } from "node:fs/promises";
 import { artifacts } from "hardhat";

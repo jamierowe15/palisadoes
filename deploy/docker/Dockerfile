@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # One file, three images: docker build --build-arg SERVICE=ledger-service --target service .
 # The jars are built and tested before this runs, so what is tested is what is shipped.
 FROM eclipse-temurin:21-jre-noble AS base

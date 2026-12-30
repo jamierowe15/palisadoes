@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 # Database drills against a real PostgreSQL: a missing index, a deadlock, and write skew.
 # Uses the ordinary PG* environment variables. Works in its own database, "drills".
 set -euo pipefail

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 """Turns JUnit XML and JMH JSON into a short Markdown report. Usage: evidence.py <services-dir> <jmh.json>"""
 import json
 import re

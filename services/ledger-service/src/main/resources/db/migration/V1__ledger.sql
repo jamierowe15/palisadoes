@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 Jamie Rowe
+-- SPDX-License-Identifier: MIT
 create table account (
     id        text primary key,
     owner     text   not null,

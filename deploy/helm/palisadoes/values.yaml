@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jamie Rowe
+# SPDX-License-Identifier: MIT
 registry: ghcr.io/jamierowe15/palisadoes
 tag: latest
 # Names of things that must already exist in the namespace.

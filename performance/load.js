@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jamie Rowe
+// SPDX-License-Identifier: MIT
 // Steady arrivals, not a fixed number of users: real customers do not slow down because the bank is slow.
 import http from 'k6/http';
 import { check } from 'k6';
