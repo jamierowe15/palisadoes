@@ -49,6 +49,18 @@ def wait(what, condition, seconds=120):
     raise AssertionError(f"Timed out waiting for {what}")
 
 
+def read(url, seconds=90):
+    """The body of a successful answer. Waits for one, because a service that was just killed needs time to start."""
+    deadline = time.time() + seconds
+    while True:
+        status, body = call("GET", url)
+        if status == 200:
+            return body
+        if time.time() > deadline:
+            raise AssertionError(f"{url} answered {status}: {str(body)[:120]}")
+        time.sleep(1)
+
+
 def compose(*arguments):
     subprocess.run(["docker", "compose", *arguments], check=True, capture_output=True)
 
@@ -69,11 +81,11 @@ def until(name, wanted, seconds=120):
 
 
 def balance():
-    return call("GET", f"{LEDGER}/accounts/ACC-{RUN}")[1]["balance"]
+    return read(f"{LEDGER}/accounts/ACC-{RUN}")["balance"]
 
 
 def supply():
-    return call("GET", f"{CHAIN}/supply")[1]
+    return read(f"{CHAIN}/supply")
 
 
 def toxic(enabled):
@@ -146,7 +158,7 @@ def maker_checker():
 def redemption():
     before, tokens = balance(), supply()["contract"]
     assert call("PUT", f"{LEDGER}/redemptions/{RUN}-r1", {"account": f"ACC-{RUN}", "amount": 2_500})[0] == 200
-    wait("payout", lambda: call("GET", f"{LEDGER}/redemptions/{RUN}-r1")[1]["status"] == "PAID")
+    wait("payout", lambda: read(f"{LEDGER}/redemptions/{RUN}-r1")["status"] == "PAID")
     assert balance() == before + 2_500
     assert supply()["contract"] == tokens - 2_500
 
@@ -155,7 +167,7 @@ def redemption():
 def bad_redemption():
     before = balance()
     call("PUT", f"{LEDGER}/redemptions/{RUN}-r2", {"account": f"ACC-{RUN}", "amount": 400_000_000})
-    wait("refusal", lambda: call("GET", f"{LEDGER}/redemptions/{RUN}-r2")[1]["status"] == "BURN_FAILED")
+    wait("refusal", lambda: read(f"{LEDGER}/redemptions/{RUN}-r2")["status"] == "BURN_FAILED")
     assert balance() == before
 
 
@@ -177,11 +189,18 @@ def crash():
 @step("Gateway killed after signing: no double mint")
 def gateway_crash():
     tokens = supply()["contract"]
-    pay("gateway", 1_100)
-    wait("the mint", lambda: state("gateway") in ("MINTING", "MINTED", "SETTLED"))
-    compose("kill", "gateway")
+    # Freeze two of the four validators. The mint is signed and sent, but no block can include it, so the gateway
+    # certainly dies with the outcome unknown.
+    compose("pause", "besu3", "besu4")
+    try:
+        time.sleep(2)
+        pay("gateway", 1_100)
+        until("gateway", "MINTING", 60)
+        compose("kill", "gateway")
+    finally:
+        compose("unpause", "besu3", "besu4")
     compose("start", "gateway")
-    until("gateway", "SETTLED", 180)
+    until("gateway", "SETTLED", 240)
     assert supply()["contract"] == tokens + 1_100
 
 
@@ -205,7 +224,7 @@ def two_validators():
 
 @step("Reconciliation finds exactly the one planted error")
 def reconciliation():
-    ledger = call("GET", f"{LEDGER}/settlements")[1]
+    ledger = read(f"{LEDGER}/settlements")
     entries = "".join(
         f'<Ntry><Amt Ccy="CAD">{money["minor"] / 100 + (0.01 if ref == f"{RUN}-first" else 0):.2f}</Amt>'
         f"<CdtDbtInd>CRDT</CdtDbtInd><EndToEndId>{ref}</EndToEndId></Ntry>" for ref, money in ledger.items())
@@ -219,7 +238,7 @@ def reconciliation():
 @step("Contract, event index and ledger agree on the total")
 def totals():
     wait("equal supply", lambda: supply()["contract"] == supply()["events"], 60)
-    issued = call("GET", f"{LEDGER}/accounts/TOKENS-ISSUED")[1]["balance"]
+    issued = read(f"{LEDGER}/accounts/TOKENS-ISSUED")["balance"]
     assert issued == supply()["contract"], f"ledger {issued}, chain {supply()['contract']}"
 
 
@@ -240,7 +259,7 @@ def restore():
 
 @step("The audit log is intact")
 def audit():
-    assert call("GET", f"{LEDGER}/audit")[1] == {"intact": True}
+    assert read(f"{LEDGER}/audit") == {"intact": True}
 
 
 @step("One trace follows a payment across services")

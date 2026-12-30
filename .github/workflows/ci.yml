@@ -297,7 +297,7 @@ jobs:
   website:
     name: Website
     # Needs GitHub Pages, which a private repository on a free account does not have.
-    if: ${{ always() && needs.scoreboard.result == 'success' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    if: ${{ !cancelled() && needs.scoreboard.result == 'success' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
     needs: scoreboard
     runs-on: ubuntu-latest
     permissions: { contents: read, pages: write, id-token: write }
